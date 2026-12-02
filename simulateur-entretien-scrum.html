@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur d'entretien Scrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un jury d'entretien bien préparé : précis, juste, rythmé
+   IDEA: la fiche de mise en situation que l'évaluateur tient en main, avec son chronomètre
+   PICTURE: la carte scénario active, grand chrono et grille d'observation à côté
+   COLOUR and TYPE: bleu oxford, panneaux blancs, magenta pour le chrono et les mauvais réflexes ; Red Hat Display + Text
+   LAYOUT: bandeau + filtres, liste des scénarios, carte active et observation, puis bilan de session */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0e1630,#e8ecf7);
+--soft:light-dark(#55607a,#9aa6c4);--line:light-dark(#d9dfeb,#22325e);--ox:#0b1f4b;--mg:#e0115f;
+--chip:light-dark(#e6ebf5,#16264f);--ok:light-dark(#0a7a55,#3fd3a0);--warn:light-dark(#b25e00,#ffb44d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(24px,3.2vw,34px);font-weight:800}h3{font-size:18px;font-weight:700}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--ox);color:#fff}
+header p{max-width:70ch;color:#c9d3ec;font-size:17px;margin:14px 0 20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.f{font:600 15px "Red Hat Text";min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #33497f;background:transparent;color:#fff;cursor:pointer}
+.f[aria-pressed=true]{background:#fff;color:var(--ox)}
+.btn{font:600 15px "Red Hat Text";min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--mg);border-color:var(--mg);color:#fff}
+.btn.hd{background:transparent;color:#fff;border-color:#33497f}
+.btn:focus-visible,.f:focus-visible,.sc:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+.lay{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.list{display:grid;gap:6px;max-height:78vh;overflow:auto;padding:4px}
+.sc{text-align:left;font:15px/1.35 "Red Hat Text";border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:6px;align-items:baseline;min-height:44px}
+.sc b{font:800 15px "Red Hat Display";color:var(--soft)}
+.sc[aria-current=true]{border-color:var(--ox);box-shadow:inset 4px 0 0 var(--mg)}
+:root[data-theme=dark] .sc[aria-current=true]{border-color:#7fa0ff}
+.sc i{font-style:normal;font-size:12px;color:var(--ok);font-weight:600;white-space:nowrap}
+.role{display:inline-block;font-size:13px;font-weight:600;background:var(--chip);padding:3px 10px;border-radius:99px}
+.card h2{margin:10px 0 14px}
+.blk{margin-top:16px}.blk h3{font-size:15px;color:var(--soft);font-family:"Red Hat Text";font-weight:600;margin-bottom:4px}
+.blk p{margin:0}
+.ask{font:600 19px/1.4 "Red Hat Display";border-left:4px solid var(--mg);padding:10px 14px;background:var(--chip);border-radius:0 10px 10px 0}
+.hidden{display:none!important}
+label.it{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1.4}
+label.it:hover{background:var(--chip)}
+label.it input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ok)}
+.bad label.it input{accent-color:var(--mg)}
+.bad h3{color:var(--mg)}
+.al{font-size:12px;font-weight:600;color:var(--mg);white-space:nowrap}
+ul.rel{margin:4px 0 0;padding-left:1.2em}ul.rel li{margin:4px 0}
+.clock{font:800 clamp(48px,7vw,64px)/1 "Red Hat Display";font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
+.clock.over{color:var(--mg)}
+.track{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin:10px 0}
+.track u{display:block;height:100%;background:var(--mg);text-decoration:none;width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+select{font:16px "Red Hat Text";min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+.side{display:grid;gap:16px;position:sticky;top:16px}
+.stars{display:flex;gap:4px}
+.stars button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font:800 17px "Red Hat Display";cursor:pointer}
+.stars button.on{background:var(--ox);color:#fff;border-color:var(--ox)}
+:root[data-theme=dark] .stars button.on{background:#7fa0ff;color:#070f26}
+textarea{width:100%;min-height:110px;font:15px/1.45 "Red Hat Text";background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.verd{font:800 20px "Red Hat Display"}.verd.ok{color:var(--ok)}.verd.mid{color:var(--warn)}.verd.ko{color:var(--mg)}
+.small{font-size:13px;color:var(--soft);margin:0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:1150px){.lay{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1;position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.lay{grid-template-columns:minmax(0,1fr)}.list{max-height:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory}.sc{scroll-snap-align:start}.side{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>Simulateur d'entretien en situation</h1>
+ <p>15 mises en situation pour Scrum Master, Product Owner et Developers. Lisez le contexte au candidat, lancez le chrono, cochez ce que vous observez : bons réflexes attendus et mauvais réflexes reliés aux 10 alertes du Portail Recrutement Scrum.</p>
+ <div class="bar" role="group" aria-label="Filtrer par rôle" id="filters"></div>
+ <div class="bar" style="margin-top:10px"><button class="btn hd" id="rand">Tirer un scénario au hasard</button><button class="btn hd" id="cand" aria-pressed="false">Vue candidat : masquer les réponses</button></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lay">
+ <nav class="list" id="list" aria-label="Scénarios"></nav>
+ <article class="panel card" id="card"></article>
+ <div class="side">
+  <div class="panel">
+   <div class="clock" id="clock">10:00</div>
+   <div class="track"><u id="trk"></u></div>
+   <div class="row"><button class="btn pri" id="go">Démarrer</button><button class="btn" id="rz">Remettre à zéro</button>
+   <label class="small" style="display:flex;gap:6px;align-items:center">Durée <select id="dur"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select></label></div>
+  </div>
+  <div class="panel">
+   <h3>Appréciation de l'évaluateur</h3>
+   <div class="stars" id="stars" role="group" aria-label="Note de 1 à 5"></div>
+   <p class="verd" id="verd" style="margin-top:12px">—</p>
+   <p class="small" id="vh">Cochez les réflexes observés.</p>
+   <label class="small" for="note" style="display:block;margin:12px 0 4px">Notes d'observation</label>
+   <textarea id="note" placeholder="Verbatims, attitude, questions posées…"></textarea>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap panel">
+ <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+  <div><h2>Bilan de la session</h2><p class="small" style="margin-top:6px">Candidat : <input id="who" placeholder="Nom du candidat" style="font:16px 'Red Hat Text';min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)"></p></div>
+  <div class="row"><button class="btn pri" id="copy">Copier le bilan</button><button class="btn" id="clear">Nouvelle session</button></div>
+ </div>
+ <table class="stack"><thead><tr><th>Scénario</th><th>Rôle</th><th style="text-align:right">Bons réflexes</th><th style="text-align:right">Mauvais réflexes</th><th style="text-align:right">Note</th><th>Verdict</th></tr></thead><tbody id="tb"></tbody></table>
+ <div id="outBox"></div>
+</div></section>
+<footer class="band"><div class="wrap">Scénarios construits pour la formation, alignés sur le Scrum Guide 2020. Les numéros d'alerte renvoient aux 10 signaux d'alerte de chaque rôle dans le Portail Recrutement Scrum. Les observations restent dans ce navigateur.</div></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const S=[
+["SM","Le Daily Scrum de 40 minutes","Vous rejoignez une équipe de 8 Developers. Le Daily Scrum dure 40 minutes : chacun détaille ses tâches d'hier en regardant le Scrum Master. L'équipe se plaint de « réunionite ».","Vous êtes le nouveau Scrum Master. Que faites-vous dès demain, puis dans les deux prochains Sprints ?",
+["Rappelle que le Daily appartient aux Developers et sert à replanifier vers l'objectif de Sprint","Observe d'abord et questionne l'équipe sur le but du Daily avant d'agir","Mentionne la timebox de 15 minutes et le report des discussions détaillées après","Fait trouver les causes et les solutions par l'équipe, par exemple en rétrospective"],
+[["Anime lui-même le Daily et en fait un point d'avancement",4],["Impose un nouveau format sans consulter l'équipe",7],["Coupe la parole au chrono sans expliquer pourquoi",5]],
+["Et si c'est le manager qui allonge le Daily ?","Comment saurez-vous que le Daily est devenu utile ?"]],
+["SM","La vélocité individuelle","Le manager des Developers vous demande chaque vendredi la vélocité de chaque développeur pour préparer les entretiens annuels.","Que lui répondez-vous, et que lui proposez-vous ?",
+["Refuse la mesure individuelle en expliquant qu'elle détruit la collaboration et fausse les estimations","Cherche le besoin réel derrière la demande","Propose des éléments de valeur : Incréments, objectifs de Sprint atteints, feedback client","Invite le manager en Sprint Review et l'accompagne sur l'évaluation d'équipe"],
+[["Fournit les chiffres demandés",3],["Parle des Developers comme de « ressources »",2],["Évite la discussion pour ne pas froisser le manager",8]],
+["Le manager insiste et menace de passer par l'outil. Que faites-vous ?"]],
+["SM","Conflit d'architecture","Deux Developers seniors s'opposent depuis une semaine sur le choix d'architecture. L'équipe se divise, l'objectif de Sprint est menacé.","Comment intervenez-vous ?",
+["Facilite un échange structuré : options, critères, conséquences","Laisse la décision aux Developers, qui sont redevables du comment","Veille au respect et à la sécurité psychologique","Propose de tester rapidement (spike) plutôt que de débattre à l'infini"],
+[["Tranche lui-même ou fait trancher par le PO",7],["Attend que ça passe",8],["Désigne un fautif",10]],
+["Et si l'un des deux menace de quitter l'équipe ?"]],
+["SM","La rétrospective silencieuse","Depuis trois Sprints, la rétrospective dure 15 minutes et personne ne s'exprime. Les mêmes actions reviennent sans être réalisées.","Comment relancez-vous la rétrospective ?",
+["Varie les formats et fait travailler en petits groupes","Interroge la sécurité psychologique : qui est présent, de quoi a-t-on peur ?","Limite à une ou deux actions concrètes, avec un porteur, suivies au Sprint suivant","Rappelle le but : améliorer la qualité et l'efficacité"],
+[["Écrit lui-même les actions d'amélioration",7],["Propose de supprimer la rétrospective, jugée inutile",6],["Reproche à l'équipe son manque d'implication",10]],
+["Que faites-vous si un manager assiste à la rétrospective ?"]],
+["SM","Le « Sprint de stabilisation »","Avant une mise en production, la direction demande un Sprint de stabilisation consacré uniquement aux tests et aux corrections.","Votre position et votre proposition ?",
+["Rappelle que chaque Sprint produit un Incrément utilisable conforme à la DoD","Inspecte pourquoi la qualité n'est pas au rendez-vous à chaque Sprint","Propose de renforcer la Definition of Done et l'automatisation","Explique le coût du travail différé et le risque pour la transparence"],
+[["Accepte un Sprint spécial hors Scrum",9],["Raisonne en planning de projet en cascade",1],["N'ose pas contredire la direction",8]],
+["Et si la direction maintient sa demande ?"]],
+["PO","Deux directeurs, une seule priorité","Le directeur commercial et la directrice financière exigent chacun que leur demande passe en premier au prochain Sprint.","Comment arbitrez-vous ?",
+["Assume que l'ordonnancement du Product Backlog lui revient","Rend les critères transparents : valeur, coût du délai, risque","Rattache la décision au Product Goal","Communique la décision et son raisonnement aux deux parties"],
+[["Classe les deux en priorité 1",2],["Remonte l'arbitrage au comité de direction",1],["Promet une date aux deux",7]],
+["Et si le sponsor tranche à votre place ?"]],
+["PO","La fonctionnalité que personne n'utilise","Trois Sprints après sa livraison, la fonctionnalité phare est utilisée par 4 % des clients.","Que faites-vous ?",
+["Analyse les données d'usage et va voir les utilisateurs","Formule des hypothèses et prévoit de petits tests","Envisage d'améliorer, de pivoter ou de retirer la fonctionnalité","Adapte le Product Goal et les indicateurs de valeur"],
+[["Considère la mission réussie puisque c'est livré",3],["N'a aucun contact direct avec les utilisateurs",9],["Ajoute de nouvelles fonctionnalités pour compenser",4]],
+["Comment présentez-vous cet échec au sponsor ?"]],
+["PO","Date fixe et périmètre complet","Le sponsor exige tout le périmètre pour le 31 mars, sans discussion.","Comment répondez-vous ?",
+["Présente une prévision en fourchette basée sur les données réelles de l'équipe","Rend le périmètre variable et ordonne pour livrer le plus de valeur tôt","S'engage à réviser la prévision à chaque Sprint","Associe les Developers aux estimations"],
+[["Promet la date sans consulter l'équipe",7],["Propose de réduire les tests pour tenir",8],["Rédige un cahier des charges complet pour se couvrir",4]],
+["Que montrez-vous au sponsor à chaque Sprint Review ?"]],
+["PO","L'urgence en milieu de Sprint","Au 5e jour d'un Sprint de 10 jours, un client important signale un besoin urgent.","Comment traitez-vous la demande ?",
+["Évalue l'impact sur l'objectif de Sprint","Discute avec les Developers d'un ajustement du Sprint Backlog si l'objectif n'est pas compromis","Sinon, l'ordonne en haut du Product Backlog pour le Sprint suivant","Sait que l'annulation n'est justifiée que si l'objectif devient obsolète"],
+[["Impose l'ajout aux Developers",6],["Change l'objectif de Sprint sans mesurer l'impact",10],["Disparaît en laissant l'équipe gérer seule",5]],
+["Et si c'est la troisième « urgence » du mois ?"]],
+["PO","Des éléments flous au Sprint Planning","Au Sprint Planning, les Developers disent que les éléments du haut du backlog sont trop flous pour être sélectionnés.","Que changez-vous ?",
+["Installe un affinement régulier avec les Developers","Clarifie les critères d'acceptation et découpe les éléments","Reste disponible pendant le Sprint pour répondre","Explique le « pourquoi » de chaque élément"],
+[["Rédige des spécifications exhaustives et figées",4],["N'est disponible qu'aux événements",5],["Impose ses estimations",6]],
+["Quelle part du temps de l'équipe consacrez-vous à l'affinement ?"]],
+["Dev","L'élément non testé","Il reste une journée de Sprint. L'élément principal est codé mais pas testé ; la Definition of Done exige des tests automatisés.","Que faites-vous ?",
+["Considère que l'élément n'est pas Done et ne le présente pas comme tel","Prévient tôt le PO et l'équipe pour ajuster le périmètre","Mobilise l'équipe sur cet élément (swarming)","Propose en rétrospective d'éviter que cela se reproduise"],
+[["Le livre quand même en promettant les tests plus tard",3],["Dit que tester est le travail des testeurs",1],["Ne dit rien jusqu'à la Review",2]],
+["Et si le PO vous demande de le livrer quand même ?"]],
+["Dev","Le collègue bloqué","Un collègue est bloqué depuis deux jours sur une partie du code que vous connaissez bien. Vous avez vos propres éléments en cours.","Comment réagissez-vous ?",
+["Propose un binôme pour débloquer rapidement","Privilégie de finir le travail en cours de l'équipe plutôt que commencer autre chose","Profite de l'occasion pour transférer la connaissance","Signale le blocage au Daily Scrum"],
+[["« Ce n'est pas mon élément »",1],["Reste sur ses tâches et en démarre d'autres",5],["Ne remonte jamais le blocage",10]],
+["Comment éviter de redevenir la seule personne à connaître ce code ?"]],
+["Dev","La dette technique qui ralentit","Chaque nouvel élément prend plus de temps à cause d'un module vieillissant. Le PO ne voit pas le problème.","Comment le rendez-vous visible et traité ?",
+["Explique l'impact en termes de délai et de risque pour le PO","Propose d'inscrire le traitement dans le Product Backlog","Intègre le refactoring continu dans le travail courant et la DoD","Propose de petits pas plutôt qu'une refonte totale"],
+[["Laisse la dette s'aggraver et contourne",7],["« Le PO ne comprend rien à la technique »",6],["N'en parle jamais",10]],
+["Comment mesurez-vous l'amélioration ?"]],
+["Dev","Le changement de priorité","Entre deux Sprints, le PO remonte en tête un sujet que l'équipe jugeait secondaire. Le travail préparé passe en dessous.","Comment réagissez-vous ?",
+["Reconnaît que l'ordonnancement revient au PO","Pose des questions pour comprendre la valeur attendue","Signale les impacts et dépendances techniques","S'adapte et planifie l'objectif de Sprint avec le PO"],
+[["Refuse le changement",9],["Exige des spécifications complètes avant de commencer",4],["Gonfle les estimations pour freiner",8]],
+["Et si cela arrive à chaque Sprint ?"]],
+["Dev","L'incident du vendredi soir","Vendredi 18 h, la dernière mise en production provoque des erreurs chez les clients. L'exploitation vous appelle.","Comment agissez-vous, ce soir et la semaine suivante ?",
+["Priorise le rétablissement du service avec l'exploitation","Communique de façon transparente sur l'état et l'impact","Propose une analyse sans blâme ensuite","Améliore la DoD, les tests ou la surveillance pour éviter la récidive"],
+[["Rejette la faute sur l'exploitation",6],["Masque l'erreur",2],["« Je ne suis pas d'astreinte, ce n'est pas mon travail »",1]],
+["Qu'auriez-vous changé avant la mise en production ?"]]];
+const RN={SM:"Scrum Master",PO:"Product Owner",Dev:"Developers"};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let O={};try{O=JSON.parse(localStorage.getItem("simu-scrum")||"{}")}catch(e){O={}}
+const save=()=>{try{localStorage.setItem("simu-scrum",JSON.stringify(O))}catch(e){}};
+const ob=i=>O[i]||(O[i]={g:[],b:[],n:0,t:""});
+let filt="all",cur=0,cand=false;
+$("filters").innerHTML=[["all","Tous les rôles"],["SM","Scrum Master"],["PO","Product Owner"],["Dev","Developers"]].map(([k,l])=>`<button class="f" data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+$("stars").innerHTML=[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-label="Note ${n} sur 5">${n}</button>`).join("");
+const used=i=>{const o=O[i];return o&&(o.g.length||o.b.length||o.n||o.t)};
+function list(){$("list").innerHTML=S.map((s,i)=>filt!=="all"&&s[0]!==filt?"":`<button class="sc" data-i="${i}" aria-current="${i===cur}"><b>${i+1}</b><span>${s[1]}<br><span class="small">${RN[s[0]]}</span></span>${used(i)?"<i>évalué</i>":""}</button>`).join("")}
+function verdict(i){const o=O[i];if(!used(i))return["—",""];const g=o.g.length,b=o.b.length;if(b>=2)return["Mauvais réflexes dominants","ko"];if(g>=3&&b===0)return["Posture solide","ok"];if(g>=2)return["Posture correcte, à confirmer","mid"];return["Posture insuffisante","ko"]}
+function card(){
+ const s=S[cur],o=ob(cur);
+ $("card").innerHTML=`<span class="role">${RN[s[0]]} · scénario ${cur+1}/15</span><h2>${s[1]}</h2>
+ <div class="blk"><h3>Contexte à lire au candidat</h3><p>${s[2]}</p></div>
+ <div class="blk"><h3>Consigne</h3><p class="ask">${s[3]}</p></div>
+ <div class="ev ${cand?"hidden":""}">
+ <div class="blk"><h3>Bons réflexes attendus</h3>${s[4].map((x,k)=>`<label class="it"><input type="checkbox" data-g="${k}" ${o.g.includes(k)?"checked":""}><span>${x}</span></label>`).join("")}</div>
+ <div class="blk bad"><h3>Mauvais réflexes à repérer</h3>${s[5].map(([x,a],k)=>`<label class="it"><input type="checkbox" data-b="${k}" ${o.b.includes(k)?"checked":""}><span>${x} <span class="al">alerte ${a}</span></span></label>`).join("")}</div>
+ <div class="blk"><h3>Questions de relance</h3><ul class="rel">${s[6].map(x=>`<li>${x}</li>`).join("")}</ul></div></div>
+ ${cand?`<p class="small" style="margin-top:16px">Vue candidat active : les réponses attendues sont masquées.</p>`:""}`;
+ $("note").value=o.t;side();list();
+}
+function side(){const o=ob(cur),[v,c]=verdict(cur);document.querySelectorAll("#stars button").forEach(b=>b.classList.toggle("on",+b.dataset.s<=o.n));$("verd").textContent=v;$("verd").className="verd "+c;$("vh").textContent=used(cur)?`${o.g.length}/4 bons réflexes · ${o.b.length}/3 mauvais réflexes`:"Cochez les réflexes observés.";table()}
+function table(){const rows=S.map((s,i)=>[s,i]).filter(([s,i])=>used(i));$("tb").innerHTML=rows.length?rows.map(([s,i])=>{const o=O[i];return `<tr><td>${i+1}. ${s[1]}</td><td>${RN[s[0]]}</td><td class="n">${o.g.length}/4</td><td class="n">${o.b.length}/3</td><td class="n">${o.n?o.n+"/5":"—"}</td><td>${verdict(i)[0]}</td></tr>`}).join(""):`<tr><td colspan="6" class="small">Aucun scénario évalué pour l'instant.</td></tr>`}
+function bilan(){const rows=S.map((s,i)=>[s,i]).filter(([s,i])=>used(i));return `Simulation d'entretien Scrum${$("who").value?" — "+$("who").value:""}\n\n`+rows.map(([s,i])=>{const o=O[i];return `${i+1}. ${s[1]} (${RN[s[0]]}) — ${verdict(i)[0]}${o.n?" — note "+o.n+"/5":""}\n  Bons réflexes : ${o.g.map(k=>s[4][k]).join(" ; ")||"aucun"}\n  Mauvais réflexes : ${o.b.map(k=>s[5][k][0]+" (alerte "+s[5][k][1]+")").join(" ; ")||"aucun"}${o.t?"\n  Notes : "+o.t:""}`}).join("\n\n")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+
+let total=600,left=600,tm=null;
+const fmt=s=>{const a=Math.abs(s);return(s<0?"+":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")};
+function tick(){$("clock").textContent=fmt(left);$("clock").classList.toggle("over",left<0);$("trk").style.width=Math.min(100,(total-left)/total*100)+"%"}
+$("go").addEventListener("click",()=>{if(tm){clearInterval(tm);tm=null;$("go").textContent="Reprendre"}else{tm=setInterval(()=>{left--;tick()},1000);$("go").textContent="Pause"}});
+const rz=()=>{clearInterval(tm);tm=null;total=left=+$("dur").value*60;$("go").textContent="Démarrer";tick()};
+$("rz").addEventListener("click",rz);$("dur").addEventListener("change",rz);
+
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));if(filt!=="all"&&S[cur][0]!==filt)cur=S.findIndex(s=>s[0]===filt);card()});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;cur=+b.dataset.i;rz();card()});
+$("rand").addEventListener("click",()=>{const pool=S.map((s,i)=>i).filter(i=>(filt==="all"||S[i][0]===filt)&&i!==cur);cur=pool[Math.floor(Math.random()*pool.length)];rz();card();toast("Scénario "+(cur+1)+" tiré")});
+$("cand").addEventListener("click",()=>{cand=!cand;$("cand").setAttribute("aria-pressed",cand);$("cand").textContent=cand?"Vue évaluateur : afficher les réponses":"Vue candidat : masquer les réponses";card()});
+$("card").addEventListener("change",e=>{const t=e.target,o=ob(cur);const k=t.dataset.g!==undefined?"g":t.dataset.b!==undefined?"b":null;if(!k)return;const v=+t.dataset[k];o[k]=t.checked?[...new Set([...o[k],v])]:o[k].filter(x=>x!==v);save();side();list()});
+$("stars").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;const o=ob(cur),n=+b.dataset.s;o.n=o.n===n?0:n;save();side();list()});
+$("note").addEventListener("input",e=>{ob(cur).t=e.target.value;save();table()});
+$("clear").addEventListener("click",()=>{O={};save();$("who").value="";$("outBox").innerHTML="";card();toast("Nouvelle session")});
+$("copy").addEventListener("click",async()=>{const t=bilan();try{await navigator.clipboard.writeText(t);toast("Bilan copié")}catch(err){$("outBox").innerHTML=`<p class="small">Copie bloquée : sélectionnez le texte.</p><textarea readonly></textarea>`;const ta=$("outBox").querySelector("textarea");ta.value=t;ta.select()}});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select"))return;const vis=S.map((s,i)=>i).filter(i=>filt==="all"||S[i][0]===filt),p=vis.indexOf(cur);if(e.key==="ArrowRight"&&p<vis.length-1){cur=vis[p+1];rz();card()}if(e.key==="ArrowLeft"&&p>0){cur=vis[p-1];rz();card()}});
+card();tick();
+}
+</script>
+</body>
+</html>

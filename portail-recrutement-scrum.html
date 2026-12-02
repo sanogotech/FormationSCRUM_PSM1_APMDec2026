@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portail Recrutement Scrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un outil de recruteur sérieux, clair, prêt pour l'entretien
+   IDEA: la grille d'évaluation candidat qu'on remplit pendant l'entretien
+   PICTURE: la grille elle-même, avec jauge de score et verdict en direct
+   COLOUR and TYPE: bleu oxford, panneaux blancs, magenta pour le résultat ; Red Hat Display + Text
+   LAYOUT: bandeau titre + onglets de rôles, grille à gauche, verdict collant à droite, puis leadership, REX, démarche */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0e1630,#e8ecf7);
+--soft:light-dark(#55607a,#9aa6c4);--line:light-dark(#d9dfeb,#22325e);--ox:#0b1f4b;--mg:#e0115f;
+--ok:light-dark(#0a7a55,#3fd3a0);--warn:light-dark(#b25e00,#ffb44d);--chip:light-dark(#e6ebf5,#16264f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}h3{font-size:19px;font-weight:700}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:72px}.scroll{overflow-x:auto}.scroll a{flex:none}
+header.band{background:var(--ox);color:#fff;padding-bottom:0}
+header p.lead{max-width:68ch;color:#c9d3ec;font-size:17px;margin:14px 0 22px}
+nav.sec{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+nav.sec a{color:#fff;text-decoration:none;font-size:14px;padding:6px 12px;border:1px solid #33497f;border-radius:99px}
+nav.sec a:hover,nav.sec a:focus-visible{background:#1b3570;outline:none}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
+.tabs .grp{font-size:13px;color:#9fb0da;margin:0 8px 12px 4px;width:100%}
+.tabs button{font:600 15px "Red Hat Text",sans-serif;border:0;border-radius:10px 10px 0 0;padding:12px 16px;min-height:44px;cursor:pointer;background:#16306b;color:#dce4f7}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--mg);outline-offset:-3px}
+.tabrow{display:flex;flex-wrap:wrap;gap:4px 26px}
+.tabset{display:flex;flex-direction:column}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;margin-bottom:22px}
+.intro p{margin:8px 0 0;color:var(--soft);max-width:72ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--chip);color:var(--ink);padding:3px 10px;border-radius:99px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col h3{display:flex;justify-content:space-between;gap:8px;font-size:17px;margin-bottom:8px}
+.col h3 span{color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+label.it{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1.4}
+label.it:hover{background:var(--chip)}
+label.it input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ox)}
+:root[data-theme=dark] label.it input{accent-color:#7fa0ff}
+label.it b{font-weight:600;color:var(--soft);margin-right:4px}
+.alerts{margin-top:18px;border-top:2px solid var(--mg);padding-top:14px}
+.alerts h3{color:var(--mg)}
+.alerts .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:6px}
+.alerts label.it input{accent-color:var(--mg)}
+aside.score{position:sticky;top:16px;display:grid;gap:14px}
+.ringbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.ring{width:120px;height:120px}
+.ring text{font-family:"Red Hat Display";font-weight:800;fill:var(--ink)}
+.verdict{font:800 22px/1.15 "Red Hat Display";color:var(--mg)}
+.verdict.ok{color:var(--ok)}.verdict.mid{color:var(--warn)}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;background:var(--chip);border-radius:6px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--ox);text-decoration:none;transition:width .3s}
+:root[data-theme=dark] .bar i u{background:#7fa0ff}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.flags{font-size:14px;color:var(--soft)}
+.flags strong{color:var(--mg);font-size:20px;font-family:"Red Hat Display"}
+input.name{width:100%;font:16px "Red Hat Text";padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input.name:focus-visible,.btn:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 15px "Red Hat Text";min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--mg);border-color:var(--mg);color:#fff}
+.small{font-size:13px;color:var(--soft);margin:0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+ol.q,ul.t{margin:8px 0 0;padding-left:1.3em}ol.q li,ul.t li{margin:6px 0}
+.dark{background:var(--ox);color:#fff}
+.dark p,.dark li{color:#d5ddf0}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:22px}
+.tip{background:#13295e;border-radius:12px;padding:16px}
+.tip h3{color:#fff;font-size:17px;margin-bottom:6px}.tip p{margin:0;font-size:15px}
+.rex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+details.case{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+details.case summary{cursor:pointer;list-style:none;padding:16px 0;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:10px;align-items:baseline}
+details.case summary::-webkit-details-marker{display:none}
+details.case summary b{font:800 22px "Red Hat Display";color:var(--mg)}
+details.case summary span{font:700 17px/1.3 "Red Hat Display"}
+details.case summary small{display:block;font:500 13px "Red Hat Text";color:var(--soft);margin-top:3px}
+details.case[open]{padding-bottom:14px}
+.case dl{margin:0 0 0 3.4em}.case dt{font-weight:600;font-size:14px;color:var(--soft);margin-top:8px}.case dd{margin:2px 0 0}
+.case dd.les{background:var(--chip);border-left:4px solid var(--mg);padding:8px 12px;border-radius:0 8px 8px 0;font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:22px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;border-top:4px solid var(--ox)}
+.step h3{font-size:17px;margin-bottom:6px}.step p{margin:0;font-size:15px;color:var(--soft)}
+footer{font-size:14px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+textarea.out{width:100%;min-height:140px;font:14px/1.4 "Red Hat Text";background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+@media(max-width:1080px){.grid{grid-template-columns:minmax(0,1fr)}aside.score{position:static;grid-row:1}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.cols,.alerts .list,.duo,.rex{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tabs button{padding:10px 12px;font-size:14px}.steps{grid-template-columns:minmax(0,1fr)}.case dl{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <nav class="sec scroll" aria-label="Sections">
+   <a href="#grille">Grille d'évaluation</a><a href="#leadership">Leadership &amp; équipe</a><a href="#rex">10 cas REX</a><a href="#demarche">Démarche de recrutement</a>
+  </nav>
+  <h1>Détecter et recruter le bon profil Scrum</h1>
+  <p class="lead">Pour chaque rôle : 21 éléments d'un bon profil (7 mindset, 7 compétences et livrables, 7 expérience), 10 signaux d'alerte, des questions d'entretien et des astuces de leadership. Cochez pendant l'entretien : le score et le verdict se calculent en direct. Aligné sur le Scrum Guide 2020.</p>
+  <div class="tabrow" role="tablist" aria-label="Rôles" id="tabs"></div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="grille">
+ <div class="wrap">
+  <div class="intro">
+   <div><span class="tag" id="rTag"></span><h2 id="rName" style="margin-top:8px"></h2><p id="rDesc"></p></div>
+  </div>
+  <div class="grid">
+   <div class="panel">
+    <div class="cols" id="cols"></div>
+    <div class="alerts"><h3>10 signaux d'alerte <span class="small" style="font-weight:500">— à cocher s'ils apparaissent</span></h3><div class="list" id="alerts"></div></div>
+   </div>
+   <aside class="score panel" aria-live="polite">
+    <label class="small" for="cand">Candidat ou personne évaluée</label>
+    <input class="name" id="cand" placeholder="Nom, poste visé…" autocomplete="off">
+    <div class="ringbox">
+     <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--chip)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--mg)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .35s"/><text id="sc" x="60" y="66" text-anchor="middle" font-size="26">0/21</text></svg>
+     <div><div class="verdict" id="verdict">À évaluer</div><p class="small" id="vHint">Cochez les éléments observés.</p></div>
+    </div>
+    <div id="bars"></div>
+    <div class="flags"><strong id="nA">0</strong> alerte(s) relevée(s) sur 10</div>
+    <div class="btns"><button class="btn pri" id="copy">Copier la synthèse</button><button class="btn" id="reset">Réinitialiser</button></div>
+    <div id="outBox"></div>
+    <p class="small">Règle : 3 alertes ou plus = non recommandé, quel que soit le score. Les cochages restent dans ce navigateur uniquement.</p>
+   </aside>
+  </div>
+  <div class="duo">
+   <div class="panel"><h3>Questions d'entretien qui révèlent la posture</h3><ol class="q" id="qs"></ol></div>
+   <div class="panel"><h3 id="tTitle">Astuces leadership &amp; travail en équipe</h3><ul class="t" id="ts"></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="leadership">
+ <div class="wrap">
+  <h2>Leadership et travail en équipe : 10 astuces transverses</h2>
+  <p style="max-width:70ch">Ce qui fait la différence entre une équipe qui « fait du Scrum » et une équipe qui livre de la valeur, quel que soit le rôle.</p>
+  <div class="tips" id="tips"></div>
+ </div>
+</section>
+
+<section class="band" id="rex">
+ <div class="wrap">
+  <h2>10 retours d'expérience : cas pratiques et leçons à retenir</h2>
+  <p class="small" style="margin-top:8px">Cas composites construits pour la formation, inspirés de situations courantes. Cliquez pour ouvrir.</p>
+  <div class="rex" id="cases"></div>
+ </div>
+</section>
+
+<section class="band" id="demarche">
+ <div class="wrap">
+  <h2>Démarche de recrutement en 5 étapes</h2>
+  <div class="steps" id="steps"></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Référentiel : Scrum Guide 2020 (Schwaber &amp; Sutherland) — redevabilités Scrum Master, Product Owner, Developers. Les 4 rôles de l'écosystème ne sont pas des redevabilités Scrum : ils conditionnent le succès de l'équipe. Portail de formation PSM I.</div></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const R=[
+{id:"scrum-master",g:"Scrum Team",n:"Scrum Master",d:"Redevable de l'efficacité de la Scrum Team. Leader au service de l'équipe, du Product Owner et de l'organisation : il établit Scrum tel que défini dans le Scrum Guide.",
+m:["Leader au service : réussit quand l'équipe réussit sans lui","Réflexe empirique : transparence, inspection, adaptation","Incarne les 5 valeurs : engagement, focus, ouverture, respect, courage","Curiosité et posture d'apprenant permanent","Courage de nommer les dysfonctionnements, y compris face au management","Tolère l'ambiguïté : laisse l'équipe chercher au lieu de donner la réponse","Neutralité bienveillante : facilite sans imposer son opinion"],
+l:["Maîtrise fine du Scrum Guide 2020 : redevabilités, engagements, timeboxes","Facilite des événements utiles et timeboxés, pas seulement animés","Coache l'équipe vers l'auto-gestion et la pluridisciplinarité","Aide le PO : Product Goal, techniques d'ordonnancement et d'affinement","Rend visibles les obstacles et les fait lever, sans tous les absorber lui-même","Accompagne l'organisation : formation, adoption, lien parties prenantes ↔ équipe","Rend les progrès transparents (DoD, Incréments, flux) sans en faire un outil de contrôle"],
+e:["A accompagné une équipe sur plusieurs Sprints jusqu'à des Incréments livrés","Sait raconter un échec personnel et ce qu'il en a appris","A géré un conflit d'équipe avec un résultat concret","A fait évoluer une Definition of Done","A tenu bon face à un management en commande-contrôle","Connaît Kanban, XP ou Liberating Structures sans les confondre avec Scrum","PSM I/II appuyé par une pratique réelle — la certification seule ne suffit pas"],
+a:["Se présente comme « chef de projet Scrum » qui assigne les tâches","Parle de « ses ressources » et de « son équipe »","Pilote par la vélocité et compare les équipes entre elles","Traite le Daily Scrum comme un reporting vers lui","Explique comment dérouler un événement, jamais pourquoi il existe","Prolonge, raccourcit ou annule les événements par confort","Décide à la place des Developers ou du Product Owner","Évite systématiquement les conflits et les sujets qui fâchent","Invente des « règles Scrum » : Sprint 0, Sprint de stabilisation, rôle de chef","Blâme les personnes pour les échecs, jamais le système"],
+q:["Le Daily Scrum de votre équipe dure 40 minutes. Que faites-vous ?","Un manager vous demande la vélocité individuelle de chaque développeur. Votre réponse ?","Racontez un obstacle que vous avez fait lever sans le résoudre vous-même.","À quoi verriez-vous que votre équipe n'a plus besoin de vous au quotidien ?","Le PO veut ajouter un élément urgent en milieu de Sprint. Comment réagissez-vous ?"],
+t:["Poser des questions puissantes avant de proposer des solutions","Faire tourner la facilitation des événements au sein de l'équipe","Rendre les accords d'équipe visibles et les revisiter en rétrospective","Protéger le focus du Sprint sans fermer la porte aux parties prenantes","Créer la sécurité psychologique : être le premier à reconnaître ses erreurs","Célébrer les apprentissages autant que les succès"]},
+{id:"product-owner",g:"Scrum Team",n:"Product Owner",d:"Redevable de la maximisation de la valeur du produit et de la gestion efficace du Product Backlog. Une personne, pas un comité ; ses décisions sont visibles dans le Product Backlog et l'Incrément.",
+m:["Obsession de la valeur et des résultats plutôt que du volume livré","Ose dire non et sait expliquer pourquoi","Pense produit et utilisateur, pas projet et périmètre","Accepte l'incertitude : formule des hypothèses à valider","Assume seul la redevabilité, sans se cacher derrière un comité","Ouvert au feedback, même quand il invalide son idée","Respecte l'auto-gestion des Developers sur le « comment »"],
+l:["Formule et communique un Product Goal clair","Ordonne le Product Backlog selon valeur, risque et dépendances","Écrit des éléments compréhensibles et les affine avec les Developers","Arrive en Sprint Planning avec une proposition de valeur pour l'objectif de Sprint","Fait de la Sprint Review une séance de feedback et d'adaptation, pas une recette","Pilote par les données : usage, satisfaction, Evidence-Based Management","Gère les attentes des parties prenantes et des prévisions de release transparentes"],
+e:["A porté un produit en production avec des retours utilisateurs mesurés","A arbitré entre deux parties prenantes puissantes","A abandonné ou pivoté une fonctionnalité sur la base de données","Dispose d'un mandat de décision reconnu (priorités, budget)","Connaît le domaine métier ou prouve qu'il l'apprend vite","Comprend la dette technique et a déjà investi dans la qualité","PSPO appuyé par une pratique réelle"],
+a:["Se comporte en proxy ou scribe qui transmet sans pouvoir décider","Tout est « priorité 1 » : incapable d'ordonner","Mesure le succès au nombre de fonctionnalités livrées","Rédige des spécifications détaillées en amont, puis les fige","Disparaît entre le Sprint Planning et la Sprint Review","Impose le « comment » et les estimations aux Developers","Promet des dates aux sponsors sans consulter l'équipe","Sacrifie la Definition of Done pour « aller plus vite »","N'a jamais rencontré un utilisateur réel du produit","Change l'objectif de Sprint en cours sans mesurer l'impact"],
+q:["Quel était le Product Goal de votre dernier produit, et comment saviez-vous qu'il était atteint ?","Deux directeurs exigent chacun que leur demande passe en premier. Que faites-vous ?","Donnez un exemple d'élément que vous avez retiré du Product Backlog, et pourquoi.","Comment présentez-vous une prévision de release à un sponsor exigeant une date ?","Quelle différence faites-vous entre output et outcome ? Un exemple vécu ?"],
+t:["Rencontrer des utilisateurs à chaque Sprint, même brièvement","Expliquer le « pourquoi » de chaque élément important","Affiner avec les Developers, pas pour eux","Rendre le Product Backlog visible et compréhensible par tous","Préférer de petits paris mesurables aux grands lots","Dire non en proposant une alternative ou un calendrier"]},
+{id:"developers",g:"Scrum Team",n:"Developers",d:"Redevables de créer chaque Sprint un Incrément utilisable, d'établir le Sprint Backlog, de respecter la Definition of Done et de s'adapter chaque jour vers l'objectif de Sprint.",
+m:["Fierté de la qualité : « Done » ou pas du tout","Esprit d'équipe : « nous » livrons l'Incrément, pas « je » finis mes tâches","Auto-gestion : prend l'initiative sans attendre qu'on assigne","Profil en T : expert d'un domaine, utile dans d'autres","Transparence : signale tôt problèmes et retards","Apprentissage continu et partage de connaissances","Orientation utilisateur : comprend à quoi sert ce qu'il construit"],
+l:["Livre chaque Sprint des Incréments conformes à la Definition of Done","Pratiques d'ingénierie : tests automatisés, CI, revue de code, refactoring","Construit le Sprint Backlog et s'engage sur l'objectif de Sprint","Participe à l'affinement : questionne, découpe, dimensionne","Utilise le Daily Scrum pour réajuster le plan vers l'objectif","Rend la dette technique visible et la traite","Collabore : pair ou mob programming, documentation utile"],
+e:["A livré fréquemment en production","A travaillé dans une équipe pluridisciplinaire (dev, test, UX, ops)","A amélioré la Definition of Done ou la chaîne CI/CD","Sait raconter un bug grave et ce que l'équipe en a appris","A aidé un collègue à monter en compétence","A travaillé au contact du PO ou des utilisateurs","Pratique DevSecOps : « you build it, you run it »"],
+a:["« Ce n'est pas mon travail » : le test, c'est pour les testeurs","Travaille seul et cache son avancement","Considère la Definition of Done comme négociable en fin de Sprint","Exige des spécifications complètes avant de commencer","Commence tout, ne finit rien : multitâche permanent","Méprise les autres métiers : métier, UX, exploitation","Ne teste pas, ne documente pas, refuse les revues","Subit ou gonfle les estimations sans dialogue","Refuse tout changement de priorité, même entre deux Sprints","Silencieux au Daily et en rétrospective : ne remonte aucun obstacle"],
+q:["Il reste un jour, l'élément n'est pas testé. Que faites-vous ?","Comment avez-vous aidé l'équipe à atteindre un objectif hors de votre spécialité ?","Racontez un refactoring que vous avez dû défendre auprès d'un PO.","Que mettriez-vous dans une bonne Definition of Done ?","Comment savez-vous que votre code est réellement utilisé ?"],
+t:["Finir avant de commencer : limiter le travail en cours","Travailler en binôme sur les sujets risqués ou mal connus","Inscrire la dette technique dans le Product Backlog","Montrer le produit qui fonctionne en Sprint Review, pas des slides","Au Daily, parler de l'objectif de Sprint, pas de son agenda","Solliciter le PO tôt plutôt que deviner"]},
+{id:"sponsor",g:"Écosystème",n:"Sponsor exécutif",d:"Finance le produit, porte la vision stratégique et donne son mandat au Product Owner. Hors Scrum Team, mais décisif pour que l'empirisme survive dans l'organisation.",
+m:["Pense investissement et valeur, pas seulement coût et délai","Donne un vrai mandat au Product Owner","Accepte le pilotage empirique et l'incertitude","Tolère l'échec rapide et peu coûteux","Patient sur la transformation, exigeant sur les résultats","Exemplaire : applique lui-même les valeurs Scrum","Fait confiance aux équipes"],
+l:["Vision et objectifs stratégiques explicites","Financement stable d'équipes plutôt que de projets","Arbitre les conflits entre directions","Assiste régulièrement à des Sprint Reviews","Lève les obstacles organisationnels : RH, achats, conformité","Défend des indicateurs de valeur (Evidence-Based Management)","Protège l'équipe des sollicitations parasites"],
+e:["A déjà sponsorisé un produit développé en agile","A modifié une règle d'organisation au profit de l'équipe","A arrêté un investissement sur la base de données","Connaît les fondamentaux de Scrum","Sait expliquer l'empirisme en comité de direction","A soutenu un PO face à une pression politique","Entretient une relation de confiance entre DSI et métier"],
+a:["Exige un plan détaillé avec dates fixes sur 12 mois","Nomme un PO sans aucun pouvoir de décision","Demande des rapports d'avancement en pourcentage","Absent des mois, puis surgit pour tout changer","Compare la vélocité des équipes entre elles","Coupe le budget au premier imprévu","Court-circuite le PO pour passer ses demandes","Considère l'agilité comme « une affaire de l'IT »","Récompense l'héroïsme et les heures supplémentaires","Refuse de financer la qualité : tests, automatisation"],
+q:["Comment saurez-vous dans 6 mois que cet investissement crée de la valeur ?","Que ferez-vous si le PO propose d'arrêter une fonctionnalité que vous aviez demandée ?","Quelles décisions êtes-vous prêt à déléguer au Product Owner ?"],
+t:["Le SM l'invite à une Sprint Review par mois au minimum","Présenter les prévisions comme des fourchettes révisées chaque Sprint","Lui remonter les obstacles systémiques que seul lui peut lever","Formaliser le mandat du PO par écrit"]},
+{id:"manager",g:"Écosystème",n:"Manager hiérarchique",d:"Responsable des personnes, des compétences et du système de travail. Il ne pilote pas le Sprint, mais crée les conditions de l'auto-gestion.",
+m:["Manager au service, pas contremaître","Croit sincèrement à l'auto-gestion","Fait grandir les personnes","Accueille la transparence, y compris les mauvaises nouvelles","Pense système : 95 % des problèmes viennent du système (Deming)","Respecte les redevabilités Scrum","Courage de faire évoluer les règles RH"],
+l:["Constitue des équipes stables et pluridisciplinaires","Recrute avec l'équipe","Évaluations orientées équipe et apprentissage","Budget et temps pour la formation","Supprime les tâches parasites et les réaffectations","Soutient le Scrum Master sur les obstacles","Partage le contexte stratégique avec l'équipe"],
+e:["A déjà managé des équipes agiles","A fait évoluer un système d'évaluation individuelle","A réduit le multi-projet de ses équipes","A accompagné un collaborateur dans un changement de rôle","A géré un conflit sans court-circuiter le SM","Formé au leadership agile (ex. PAL-E)","Mesure son succès à l'autonomie de ses équipes"],
+a:["Assigne directement les tâches aux Developers","Assiste au Daily Scrum pour contrôler","Évalue les individus sur la vélocité","Réaffecte des membres en plein Sprint","Répartit les personnes sur 4 projets à temps partiel","Se considère comme le « vrai » chef du Scrum Master","Sanctionne les erreurs","Retient l'information pour garder le pouvoir","Mesure la présence et les heures","Ignore les actions issues des rétrospectives"],
+q:["Comment évaluez-vous la performance d'un membre d'une équipe auto-gérée ?","Que faites-vous si l'équipe décide d'une organisation différente de la vôtre ?","Quel obstacle organisationnel avez-vous déjà supprimé pour une équipe ?"],
+t:["Passer du contrôle au soutien : demander « de quoi avez-vous besoin ? »","Venir en Sprint Review plutôt qu'au Daily","Co-construire avec le SM la liste des obstacles systémiques","Garder les équipes stables au moins 6 mois"]},
+{id:"parties-prenantes",g:"Écosystème",n:"Parties prenantes & utilisateurs",d:"Métier, clients, utilisateurs finaux, conformité : ils expriment des besoins et donnent le feedback qui oriente le produit, via le Product Owner.",
+m:["Curieux de voir le produit tôt et souvent","Feedback honnête et précis","Respecte le PO comme décideur unique du Product Backlog","Accepte qu'on ne livre pas tout","Exprime des problèmes plutôt que des solutions","Préfère la collaboration à la négociation contractuelle","Se rend disponible"],
+l:["Présent aux Sprint Reviews","Apporte des données sur les usages et irritants","Aide à formuler des critères d'acceptation","Teste réellement les Incréments","Partage tôt les contraintes réglementaires","Se fait ambassadeur du produit auprès de ses pairs","Participe aux ateliers de découverte"],
+e:["A déjà co-construit un produit en itératif","Connaît le terrain et les utilisateurs réels","A fait évoluer son besoin grâce au feedback","Représente légitimement d'autres utilisateurs","A participé à une conduite du changement","Sait prioriser ses propres demandes","Relation de confiance établie avec le PO"],
+a:["Contourne le PO pour solliciter directement les Developers","Exige un cahier des charges complet et figé","Absent des Reviews, puis rejette tout en recette finale","Tout est urgent","Feedback vague : « ce n'est pas ça »","Traite la Sprint Review comme une recette contractuelle","Impose la solution technique","Défend son pré carré au détriment du produit","Ne représente que lui-même","Promet aux utilisateurs ce qui n'est pas décidé"],
+q:["Quel problème cherchez-vous à résoudre, et pour qui ?","Comment saurons-nous que la solution fonctionne pour vos utilisateurs ?","Si vous ne pouviez obtenir qu'une seule chose ce trimestre, laquelle ?"],
+t:["Inviter les bonnes personnes en Review, pas tout le monde","Faire manipuler l'Incrément plutôt que le présenter","Canaliser toutes les demandes vers le Product Backlog","Remercier publiquement les feedbacks utiles"]},
+{id:"coach-agile",g:"Écosystème",n:"Coach agile d'entreprise",d:"Accompagne plusieurs équipes, les leaders et l'organisation. Il complète les Scrum Masters, il ne les remplace pas.",
+m:["Humilité et approche systémique","Pas de dogme : le contexte d'abord","Bascule à bon escient entre coaching, mentorat et enseignement","Vise sa propre inutilité","Applique l'empirisme à la transformation elle-même","Éthique et confidentialité","Respecte le rythme des personnes"],
+l:["Diagnostic organisationnel argumenté","Coaching des dirigeants et managers","Anime une communauté de pratique des Scrum Masters","Conçoit et donne des formations","Rend visibles les obstacles systémiques","Indicateurs de transformation orientés résultats","Accompagne le multi-équipes (Nexus, LeSS…)"],
+e:["A été lui-même Scrum Master ou Product Owner","A accompagné plusieurs organisations","A coaché des dirigeants","Formation de coach reconnue (ICF, PAL, PSM III…)","Peut raconter une transformation qui a échoué","Connaît plusieurs cadres sans en vendre un","Références vérifiables"],
+a:["Vend un framework clé en main","Mesure la transformation au nombre d'équipes « passées en agile »","Remplace les Scrum Masters au lieu de les faire grandir","Jargon abondant, résultats absents","Dogmatique : « vous ne faites pas du vrai Scrum »","Aucune expérience de terrain","Évite les dirigeants","Crée de la dépendance envers lui","Copie-colle un modèle (Spotify) sans contexte","Ignore la culture locale"],
+q:["Racontez une transformation qui n'a pas marché. Qu'auriez-vous fait autrement ?","Comment saurez-vous que votre mission est terminée ?","Comment adaptez-vous Scrum à une culture très hiérarchique ?"],
+t:["Partir des irritants des équipes, pas du framework","Coacher les leaders en premier","Faire grandir les SM internes pour transférer l'expertise","Publier un backlog de transformation visible"]}
+];
+const TIPS=[["Le but avant le plan","Chaque Sprint a un objectif qui donne du sens ; les tâches suivent."],["Sécurité psychologique","On peut dire « je ne sais pas » ou « je me suis trompé » sans risque : c'est la condition de la transparence."],["Décider au bon niveau","Celui qui a l'information décide : l'équipe sur le comment, le PO sur le quoi."],["Conflit sur les idées, respect des personnes","Un désaccord bien facilité produit de meilleures décisions."],["Accords d'équipe explicites","Horaires, outils, revue de code : écrits, visibles, révisés en rétrospective."],["Une amélioration par Sprint","Une action de rétrospective réalisée vaut mieux que dix notées."],["Montrer plutôt que dire","L'Incrément qui fonctionne est le meilleur rapport d'avancement."],["Feedback fréquent et court","Petites boucles avec les utilisateurs, les pairs et le management."],["Diversité des profils","Recruter le complément de l'équipe, pas le clone de son meilleur élément."],["Leader par l'exemple","Ponctualité aux événements, respect de la DoD, courage : le leadership se voit."]];
+const CASES=[
+["Le Scrum Master « chef de projet »","Banque, plateau de 9 personnes","Recruté sur un CV PMP + PSM I, il assigne les tâches au Daily et pilote à la vélocité. Les estimations gonflent, deux développeurs partent en 4 mois.","La mise en situation (Daily simulé) a remplacé l'entretien sur CV : la posture se teste, elle ne se lit pas."],
+["Le Product Owner sans mandat","Opérateur télécom","Le PO doit faire valider chaque arbitrage en comité mensuel. Délai moyen d'une décision : 3 semaines, l'équipe attend.","Avant de nommer un PO, vérifier et écrire son mandat. Un PO sans pouvoir est un goulot, pas un PO."],
+["Le Daily de 45 minutes","Éditeur logiciel","Le manager assiste au Daily, chacun lui fait son compte rendu. Le SM propose qu'il vienne plutôt en Review ; le Daily revient à 15 minutes centré sur l'objectif.","Le Daily appartient aux Developers. Dès qu'il devient un reporting, l'auto-gestion disparaît."],
+["« Done » négocié en fin de Sprint","Assureur","Pour tenir la date, l'équipe livre sans tests de non-régression. Incident majeur en production, 2 Sprints de correction.","La Definition of Done n'est pas négociable. On réduit le périmètre, jamais la qualité."],
+["L'équipe qui recrute","Fintech à Abidjan","Pour un Developer, entretien en binôme avec deux membres de l'équipe et une heure de mob programming sur un vrai sujet.","Faire participer l'équipe au recrutement améliore l'intégration et révèle l'esprit d'équipe mieux qu'un test individuel."],
+["La course à la vélocité","Groupe de distribution","Le sponsor publie un classement des équipes par vélocité. En 3 Sprints, les points doublent… sans plus de valeur livrée.","La vélocité est un outil de planification interne à une équipe. Mesurer la valeur, pas l'activité."],
+["Le développeur héros","Plateforme e-commerce","Seul à connaître le module de paiement, il quitte l'entreprise. Toute évolution est bloquée 2 mois.","Pair programming et rotation sur les zones critiques : la connaissance doit appartenir à l'équipe."],
+["La partie prenante qui contourne le PO","Administration publique","Un directeur sollicite directement les Developers ; le Sprint dérive. Le SM rend les demandes visibles, toutes passent par le Product Backlog.","Une seule porte d'entrée : le PO. Le SM protège le focus sans couper la relation avec les parties prenantes."],
+["Le Sprint annulé à bon escient","Microfinance","Une nouvelle réglementation rend l'objectif de Sprint obsolète. Le PO annule le Sprint et replanifie immédiatement.","L'annulation est rare et relève du seul Product Owner, quand l'objectif de Sprint n'a plus de sens."],
+["Le modèle Spotify copié-collé","Opérateur énergie","Un cabinet renomme les équipes en squads et tribes sans toucher au management. Rien ne change, sauf les noms.","Changer les structures sans changer les comportements ne transforme rien. Partir des obstacles réels."]];
+const STEPS=[["Clarifier le besoin","Quel rôle, quel produit, quel niveau de maturité de l'équipe ? Écrire le mandat attendu."],["Fiche de poste orientée résultats","Décrire les redevabilités et la valeur attendue, pas une liste d'outils."],["Présélection","Écarter les CV qui contredisent le rôle (SM « chef de projet », PO sans pouvoir)."],["Mise en situation","Daily ou rétro simulée, atelier d'affinement, mob programming : observer avec cette grille."],["Décision collective","Équipe, PO et SM donnent leur avis ; 3 alertes ou plus = non, même avec un bon score."]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem("recrut-scrum")||"{}")}catch(e){st={}}
+const save=()=>{try{localStorage.setItem("recrut-scrum",JSON.stringify(st))}catch(e){}};
+const S=id=>st[id]||(st[id]={c:[],a:[],n:""});
+let cur=R[0];
+
+const groups=["Scrum Team","Écosystème"];
+$("tabs").innerHTML=groups.map(g=>`<div class="tabset"><div class="tabs"><span class="grp">${g}</span>${R.filter(r=>r.g===g).map(r=>`<button role="tab" id="tab-${r.id}" data-id="${r.id}" aria-selected="false">${r.n}</button>`).join("")}</div></div>`).join("");
+
+const cats=[["Mindset","m",0],["Compétences & livrables","l",7],["Expérience","e",14]];
+function render(){
+ const r=cur,s=S(r.id);
+ document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===r.id));
+ $("rTag").textContent=r.g==="Scrum Team"?"Redevabilité Scrum":"Rôle clé de l'écosystème";
+ $("rName").textContent=r.n+" : 21 éléments d'un bon profil";
+ $("rDesc").textContent=r.d;
+ $("cols").innerHTML=cats.map(([t,k,o])=>`<div class="col"><h3>${t}<span id="c-${k}">0/7</span></h3>${r[k].map((x,i)=>`<label class="it"><input type="checkbox" data-q="${o+i}" ${s.c.includes(o+i)?"checked":""}><span><b>${o+i+1}.</b>${esc(x)}</span></label>`).join("")}</div>`).join("");
+ $("alerts").innerHTML=r.a.map((x,i)=>`<label class="it"><input type="checkbox" data-a="${i}" ${s.a.includes(i)?"checked":""}><span><b>${i+1}.</b>${esc(x)}</span></label>`).join("");
+ $("qs").innerHTML=r.q.map(x=>`<li>${esc(x)}</li>`).join("");
+ $("ts").innerHTML=r.t.map(x=>`<li>${esc(x)}</li>`).join("");
+ $("tTitle").textContent=r.g==="Scrum Team"?"Astuces leadership & travail en équipe":"Comment le Scrum Master travaille avec ce rôle";
+ $("cand").value=s.n;$("outBox").innerHTML="";
+ score();
+}
+function verdict(c,a){
+ if(c===0&&a===0)return["À évaluer","","Cochez les éléments observés."];
+ if(a>=3)return["Non recommandé","","3 alertes ou plus : risque élevé pour l'équipe."];
+ if(c>=17&&a<=1)return["Fortement recommandé","ok","Profil solide sur les trois dimensions."];
+ if(c>=13)return["À approfondir","mid","Prévoir une mise en situation ciblée sur les manques."];
+ return["Profil insuffisant","","Moins de 13 éléments observés sur 21."];
+}
+function score(){
+ const r=cur,s=S(r.id),c=s.c.length,a=s.a.length;
+ $("sc").textContent=c+"/21";
+ $("arc").style.strokeDashoffset=314.16*(1-c/21);
+ const sub=cats.map(([t,k,o])=>[t,k,s.c.filter(i=>i>=o&&i<o+7).length]);
+ sub.forEach(([t,k,n])=>{const e=$("c-"+k);if(e)e.textContent=n+"/7"});
+ $("bars").innerHTML=sub.map(([t,k,n])=>`<div class="bar"><span>${t.split(" ")[0]}</span><i><u style="width:${n/7*100}%"></u></i><em>${n}/7</em></div>`).join("");
+ $("nA").textContent=a;
+ const[v,cl,h]=verdict(c,a);$("verdict").textContent=v;$("verdict").className="verdict "+cl;$("vHint").textContent=h;
+}
+function synth(){
+ const r=cur,s=S(r.id),[v]=verdict(s.c.length,s.a.length);
+ const all=[...r.m,...r.l,...r.e];
+ return `Évaluation ${r.n}${s.n?" — "+s.n:""}\nScore : ${s.c.length}/21 — Alertes : ${s.a.length}/10 — Verdict : ${v}\n\nÉléments observés :\n${s.c.sort((x,y)=>x-y).map(i=>"• "+all[i]).join("\n")||"—"}\n\nManques :\n${all.map((x,i)=>s.c.includes(i)?"":"• "+x).filter(Boolean).join("\n")||"—"}\n\nAlertes relevées :\n${s.a.sort((x,y)=>x-y).map(i=>"⚠ "+r.a[i]).join("\n")||"—"}`;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[role=tab]");if(!b)return;location.hash=b.dataset.id});
+$("tabs").addEventListener("keydown",e=>{if(!["ArrowRight","ArrowLeft"].includes(e.key))return;const i=R.indexOf(cur),n=R[(i+(e.key==="ArrowRight"?1:R.length-1))%R.length];location.hash=n.id;setTimeout(()=>$("tab-"+n.id).focus(),0)});
+document.addEventListener("change",e=>{
+ const t=e.target,s=S(cur.id);
+ if(t.dataset.q!==undefined){const i=+t.dataset.q;s.c=t.checked?[...new Set([...s.c,i])]:s.c.filter(x=>x!==i)}
+ else if(t.dataset.a!==undefined){const i=+t.dataset.a;s.a=t.checked?[...new Set([...s.a,i])]:s.a.filter(x=>x!==i)}
+ else return;save();score();
+});
+$("cand").addEventListener("input",e=>{S(cur.id).n=e.target.value;save()});
+$("reset").addEventListener("click",()=>{st[cur.id]={c:[],a:[],n:""};save();render();toast("Grille réinitialisée")});
+$("copy").addEventListener("click",async()=>{
+ const txt=synth();
+ try{await navigator.clipboard.writeText(txt);toast("Synthèse copiée")}
+ catch(err){$("outBox").innerHTML=`<p class="small">Copie bloquée : sélectionnez le texte ci-dessous.</p><textarea class="out" readonly></textarea>`;const ta=$("outBox").querySelector("textarea");ta.value=txt;ta.select()}
+});
+function route(){const id=location.hash.slice(1),r=R.find(x=>x.id===id);if(r){cur=r;render()}else{cur=R[0];render()}}
+window.addEventListener("hashchange",route);
+
+$("tips").innerHTML=TIPS.map(([h,p])=>`<div class="tip"><h3>${h}</h3><p>${p}</p></div>`).join("");
+$("cases").innerHTML=CASES.map(([t,c,s,l],i)=>`<details class="case"><summary><b>${i+1}</b><span>${t}<small>${c}</small></span></summary><dl><dt>Situation</dt><dd>${s}</dd><dt>Leçon à retenir</dt><dd class="les">${l}</dd></dl></details>`).join("");
+$("steps").innerHTML=STEPS.map(([h,p],i)=>`<div class="step"><h3>${i+1}. ${h}</h3><p>${p}</p></div>`).join("");
+route();
+}
+</script>
+</body>
+</html>

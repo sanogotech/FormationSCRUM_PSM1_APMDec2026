@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnostic maturité Scrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un bilan de santé d'équipe, factuel et bienveillant
+   IDEA: la fiche de diagnostic qu'une équipe remplit ensemble avant un recrutement
+   PICTURE: le radar de maturité 13 axes qui se dessine à chaque réponse
+   COLOUR and TYPE: bleu oxford, panneaux blancs, magenta pour le résultat ; Red Hat Display + Text
+   LAYOUT: bandeau titre, questionnaire à gauche, radar et recommandation collants à droite, puis tableau et priorités */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0e1630,#e8ecf7);
+--soft:light-dark(#55607a,#9aa6c4);--line:light-dark(#d9dfeb,#22325e);--ox:#0b1f4b;--mg:#e0115f;
+--ax:light-dark(#0b1f4b,#7fa0ff);--chip:light-dark(#e6ebf5,#16264f);--ok:light-dark(#0a7a55,#3fd3a0);--warn:light-dark(#b25e00,#ffb44d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(26px,3.4vw,34px);font-weight:800}h3{font-size:18px;font-weight:700}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--ox);color:#fff}
+header p{max-width:70ch;color:#c9d3ec;font-size:17px;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.theme{margin-bottom:14px}
+.theme h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.theme h3 span{font:600 15px "Red Hat Text";color:var(--soft);white-space:nowrap}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q p{margin:0;font-size:15px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:grid;place-items:center;min-width:44px;min-height:40px;padding:0 8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--soft);border-left:1px solid var(--line)}
+.seg label:first-child span{border-left:0}
+.seg input:checked+span{background:var(--ox);color:#fff}
+:root[data-theme=dark] .seg input:checked+span{background:#7fa0ff;color:#070f26}
+.seg input:focus-visible+span{outline:3px solid var(--mg);outline-offset:-3px}
+.legend{font-size:13px;color:var(--soft);margin:0 0 14px}
+aside{position:sticky;top:16px;display:grid;gap:14px}
+.fig{position:relative;height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.big strong{font:800 clamp(40px,6vw,52px)/1 "Red Hat Display";color:var(--mg);font-variant-numeric:tabular-nums}
+.big span{font:700 20px "Red Hat Display"}
+.reco{border-left:4px solid var(--mg);background:var(--chip);border-radius:0 10px 10px 0;padding:12px 14px}
+.reco h3{font-size:17px;margin-bottom:4px}.reco p{margin:4px 0 0;font-size:15px}
+.small{font-size:13px;color:var(--soft);margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 15px "Red Hat Text";min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--mg);border-color:var(--mg);color:#fff}
+.btn:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{display:block;height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:80px}
+.bar u{display:block;height:100%;text-decoration:none;background:var(--ax)}
+.bar u.lo{background:var(--mg)}
+.prio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.prio .panel h3{font-size:17px;margin-bottom:6px}.prio .panel p{margin:0;font-size:15px}
+.prio .panel b{font:800 28px "Red Hat Display";color:var(--mg);display:block}
+textarea.out{width:100%;min-height:140px;font:14px/1.4 "Red Hat Text";background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-row:1}}
+@media(max-width:700px){.prio{grid-template-columns:minmax(0,1fr)}.q{grid-template-columns:minmax(0,1fr)}.seg{justify-self:start}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>Auto-diagnostic de maturité d'équipe Scrum</h1>
+ <p>39 affirmations sur les 13 thèmes du PSM I. Répondez en équipe, honnêtement : le radar montre où vous en êtes et quel profil recruter ou renforcer en priorité (Scrum Master, Product Owner, Developers ou management).</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap grid">
+ <div>
+  <p class="legend">Échelle : 0 = jamais · 1 = parfois · 2 = souvent · 3 = toujours</p>
+  <div id="form"></div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <div class="big"><strong id="glob">—</strong><span id="lvl">Répondez pour démarrer</span></div>
+  <p class="small" id="prog">0 / 39 réponses</p>
+  <div class="fig"><svg id="radar" role="img" aria-label="Radar de maturité par thème"></svg></div>
+  <div class="reco" id="reco"><h3>Profil recommandé</h3><p>Il apparaîtra dès les premières réponses.</p></div>
+  <div class="btns"><button class="btn pri" id="copy">Copier le rapport</button><button class="btn" id="demo">Exemple d'équipe</button><button class="btn" id="reset">Effacer</button></div>
+  <div id="outBox"></div>
+  <p class="small">Les réponses restent dans ce navigateur uniquement.</p>
+ </aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Vos 3 priorités d'amélioration</h2>
+ <div class="prio" id="prio"></div>
+ <div class="panel" style="margin-top:22px">
+  <h3>Détail par thème</h3>
+  <table class="stack"><thead><tr><th>Thème</th><th>Porteur principal</th><th>Maturité</th><th style="text-align:right">Score</th></tr></thead><tbody id="tb"></tbody></table>
+ </div>
+</div></section>
+<footer class="band"><div class="wrap">Référentiel : Scrum Guide 2020 et les 13 thèmes du PSM I. Complément du Portail Recrutement Scrum. Un diagnostic est un point de départ pour la rétrospective, pas une note.</div></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T=[
+["Scrum Team","Équipe","Org",["L'équipe compte 10 personnes ou moins, avec un Scrum Master et un Product Owner identifiés","L'équipe a toutes les compétences pour livrer un Incrément sans dépendance externe","Les membres sont dédiés et stables d'un Sprint à l'autre"],"Stabiliser l'équipe avec le manager et réduire les dépendances externes"],
+["Events","Événements","SM",["Les 5 événements ont lieu à chaque Sprint, dans leur timebox","Chaque événement aboutit à une décision ou une adaptation","Le Daily Scrum sert à replanifier vers l'objectif de Sprint, pas à rendre compte"],"Revoir le but de chaque événement et faire tourner la facilitation"],
+["Self-Managing Teams","Auto-gestion","SM",["Les Developers décident eux-mêmes qui fait quoi et comment","L'équipe résout la plupart de ses problèmes sans escalade","Personne hors de l'équipe n'assigne de tâches aux Developers"],"Faire remonter les décisions à l'équipe et clarifier qui décide de quoi"],
+["Forecasting & Release Planning","Prévisions","PO",["Les prévisions s'appuient sur des données observées (historique, flux)","Les prévisions sont révisées et partagées à chaque Sprint","Les parties prenantes savent qu'une prévision n'est pas un engagement"],"Présenter les prévisions en fourchettes mises à jour à chaque Sprint"],
+["Definition of Done","Done","Dev",["Une Definition of Done écrite est connue et respectée de tous","Chaque Sprint produit au moins un Incrément conforme à la DoD","La DoD est renforcée au fil du temps (tests, sécurité, déploiement)"],"Écrire ou renforcer la DoD et ne jamais présenter un travail non Done"],
+["Stakeholders & Customers","Parties prenantes","PO",["Les parties prenantes clés assistent régulièrement à la Sprint Review","Les demandes passent par le Product Owner","Un feedback utilisateur arrive au moins une fois par Sprint"],"Inviter les bonnes parties prenantes en Review et canaliser les demandes vers le PO"],
+["Coaching","Coaching","SM",["Le Scrum Master coache l'équipe plutôt que de lui donner des solutions","Le Scrum Master accompagne aussi le PO et l'organisation","L'équipe gagne visiblement en autonomie d'un trimestre à l'autre"],"Fixer avec le SM des objectifs de coaching équipe, PO et organisation"],
+["Empiricism","Empirisme","SM",["Le travail, les obstacles et les risques sont visibles par tous","Les écarts sont inspectés et le plan ajusté rapidement","Les décisions reposent sur des faits observés plutôt que sur des suppositions"],"Rendre visibles travail et obstacles, puis inspecter les écarts à chaque événement"],
+["Artifacts","Artefacts","Dev",["Product Backlog, Sprint Backlog et Incrément sont à jour et accessibles","Le Product Goal et l'objectif de Sprint sont connus de chaque membre","Le Sprint Backlog montre l'avancement réel vers l'objectif"],"Afficher Product Goal et objectif de Sprint, tenir le Sprint Backlog à jour chaque jour"],
+["Facilitation","Facilitation","SM",["Les réunions ont un but clair, une timebox et un résultat","Chacun peut s'exprimer, pas seulement les plus à l'aise","Les désaccords sont traités ouvertement et aboutissent à une décision"],"Introduire des formats de facilitation qui donnent la parole à tous"],
+["Scrum Values","Valeurs","SM",["On peut reconnaître une erreur sans crainte","L'équipe tient ses engagements sur l'objectif de Sprint","Les sujets difficiles sont abordés avec courage et respect"],"Travailler la sécurité psychologique et les accords d'équipe en rétrospective"],
+["Product Backlog Management","Product Backlog","PO",["Le Product Backlog est ordonné par une seule personne, le Product Owner","Les éléments du haut sont affinés et prêts pour le prochain Sprint","Le backlog est régulièrement nettoyé des éléments obsolètes"],"Installer un affinement régulier PO + Developers et nettoyer le backlog"],
+["Product Value","Valeur produit","PO",["L'équipe sait quels résultats (outcomes) le produit doit produire","La valeur est mesurée après livraison (usage, satisfaction, revenus)","Les fonctionnalités peu utiles sont abandonnées ou retirées"],"Définir 2 ou 3 indicateurs de valeur et les revoir en Sprint Review"]];
+const P={SM:"Scrum Master",PO:"Product Owner",Dev:"Developers",Org:"Management / sponsor"};
+const PR={
+SM:["Un Scrum Master coach","Priorité : posture de leader au service, facilitation, coaching vers l'auto-gestion. Dans le portail, vérifier en entretien les alertes 4 (Daily = reporting) et 7 (décide à la place)."],
+PO:["Un Product Owner orienté valeur","Priorité : mandat réel, ordonnancement du backlog, mesure des résultats. Vérifier les alertes 1 (proxy sans pouvoir) et 3 (succès = volume livré)."],
+Dev:["Des Developers forts en ingénierie","Priorité : tests automatisés, CI/CD, Definition of Done exigeante. Vérifier les alertes 3 (DoD négociable) et 7 (ne teste pas)."],
+Org:["Un travail avec le management","Avant de recruter : équipes stables, dédiées, pluridisciplinaires. Le manager et le sponsor sont les leviers, pas un nouveau profil."]};
+const $=id=>document.getElementById(id);
+let A={};try{A=JSON.parse(localStorage.getItem("diag-scrum")||"{}")}catch(e){A={}}
+const save=()=>{try{localStorage.setItem("diag-scrum",JSON.stringify(A))}catch(e){}};
+const lab=["0","1","2","3"];
+$("form").innerHTML=T.map((t,i)=>`<div class="panel theme"><h3>${i+1}. ${t[0]}<span id="ts${i}">—</span></h3>${t[3].map((s,j)=>{const k=i*3+j;return `<div class="q"><p>${s}</p><div class="seg" role="radiogroup" aria-label="${s.replace(/"/g,"")}">${lab.map(v=>`<label><input type="radio" name="q${k}" value="${v}" ${A[k]==v?"checked":""}><span>${v}</span></label>`).join("")}</div></div>`}).join("")}</div>`).join("");
+
+const th=i=>{const v=[0,1,2].map(j=>A[i*3+j]).filter(x=>x!==undefined);return v.length?v.reduce((a,b)=>a+ +b,0)/(v.length*3)*100:null};
+const level=p=>p<35?"Initial":p<60?"En construction":p<80?"Établi":"Optimisé";
+const s=document.getElementById("radar");
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2,narrow=W<380,r=Math.min(W,H)/2-(narrow?28:62);
+ if(r<20)return;
+ const n=T.length,pt=(i,f)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*f,cy+Math.sin(a)*r*f]};
+ let h="";
+ [.25,.5,.75,1].forEach(f=>{h+=`<polygon points="${T.map((_,i)=>pt(i,f).join(",")).join(" ")}" fill="none" stroke="var(--line)"/>`});
+ T.forEach((t,i)=>{const[x,y]=pt(i,1);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`;
+  const[lx,ly]=pt(i,1.13),anc=Math.abs(lx-cx)<8?"middle":lx>cx?"start":"end";
+  h+=`<text x="${lx}" y="${ly+4}" text-anchor="${anc}" font-size="12" fill="var(--soft)" font-family="Red Hat Text">${narrow?i+1:t[1]}</text>`});
+ const vals=T.map((_,i)=>th(i));
+ if(vals.some(v=>v!==null)){
+  h+=`<polygon points="${vals.map((v,i)=>pt(i,(v??0)/100).join(",")).join(" ")}" fill="var(--mg)" fill-opacity=".18" stroke="var(--mg)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  vals.forEach((v,i)=>{if(v!==null){const[x,y]=pt(i,v/100);h+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--mg)"/>`}});
+ }
+ s.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function update(){
+ const vals=T.map((_,i)=>th(i)),done=Object.keys(A).length;
+ $("prog").textContent=done+" / 39 réponses";
+ vals.forEach((v,i)=>{$("ts"+i).textContent=v===null?"—":Math.round(v)+" %"});
+ const got=vals.filter(v=>v!==null),g=got.length?got.reduce((a,b)=>a+b,0)/got.length:null;
+ $("glob").textContent=g===null?"—":Math.round(g)+" %";
+ $("lvl").textContent=g===null?"Répondez pour démarrer":"Niveau "+level(g);
+ const gap={};Object.keys(P).forEach(k=>{const v=T.map((t,i)=>t[2]===k?vals[i]:null).filter(x=>x!==null);gap[k]=v.length?100-v.reduce((a,b)=>a+b,0)/v.length:null});
+ const best=Object.keys(gap).filter(k=>gap[k]!==null).sort((a,b)=>gap[b]-gap[a])[0];
+ if(best&&g!==null){const sen=g<35?"senior, expérimenté en transformation":g<60?"confirmé":"qui consolide l'existant";
+  $("reco").innerHTML=`<h3>Profil recommandé : ${PR[best][0]}${best==="Org"?"":" "+sen}</h3><p>${PR[best][1]}</p><p class="small" style="margin-top:6px">Écarts par porteur : ${Object.keys(P).filter(k=>gap[k]!==null).map(k=>P[k]+" "+Math.round(gap[k])+" %").join(" · ")}</p>`}
+ else $("reco").innerHTML=`<h3>Profil recommandé</h3><p>Il apparaîtra dès les premières réponses.</p>`;
+ const ord=vals.map((v,i)=>[v,i]).filter(x=>x[0]!==null).sort((a,b)=>a[0]-b[0]).slice(0,3);
+ $("prio").innerHTML=ord.length?ord.map(([v,i])=>`<div class="panel"><b>${Math.round(v)} %</b><h3>${T[i][0]}</h3><p>${T[i][4]}</p><p class="small" style="margin-top:8px">Porteur : ${P[T[i][2]]}</p></div>`).join(""):`<p class="small">Les priorités apparaîtront avec vos réponses.</p>`;
+ $("tb").innerHTML=T.map((t,i)=>{const v=vals[i];return `<tr><td>${i+1}. ${t[0]}</td><td>${P[t[2]]}</td><td><span class="bar"><u class="${v!==null&&v<50?"lo":""}" style="width:${v??0}%"></u></span></td><td class="n">${v===null?"—":Math.round(v)+" % · "+level(v)}</td></tr>`}).join("");
+ draw();
+}
+function report(){
+ const vals=T.map((_,i)=>th(i));
+ return `Auto-diagnostic de maturité Scrum\nScore global : ${$("glob").textContent} — ${$("lvl").textContent}\n${$("reco").innerText}\n\nDétail :\n${T.map((t,i)=>`• ${t[0]} : ${vals[i]===null?"non renseigné":Math.round(vals[i])+" % ("+level(vals[i])+")"}`).join("\n")}\n\nPriorités :\n${vals.map((v,i)=>[v,i]).filter(x=>x[0]!==null).sort((a,b)=>a[0]-b[0]).slice(0,3).map(([v,i])=>`→ ${T[i][0]} : ${T[i][4]}`).join("\n")}`;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+$("form").addEventListener("change",e=>{const m=e.target.name.match(/q(\d+)/);if(!m)return;A[m[1]]=e.target.value;save();update()});
+$("reset").addEventListener("click",()=>{A={};save();document.querySelectorAll("#form input").forEach(i=>i.checked=false);$("outBox").innerHTML="";update();toast("Réponses effacées")});
+$("demo").addEventListener("click",()=>{const d="221312101211221322100101211322111001221211";A={};for(let k=0;k<39;k++)A[k]=d[k];save();document.querySelectorAll("#form input").forEach(i=>{const k=i.name.slice(1);i.checked=A[k]===i.value});update();toast("Exemple d'équipe chargé")});
+$("copy").addEventListener("click",async()=>{const t=report();try{await navigator.clipboard.writeText(t);toast("Rapport copié")}catch(err){$("outBox").innerHTML=`<p class="small">Copie bloquée : sélectionnez le texte.</p><textarea class="out" readonly></textarea>`;const ta=$("outBox").querySelector("textarea");ta.value=t;ta.select()}});
+update();
+}
+</script>
+</body>
+</html>
