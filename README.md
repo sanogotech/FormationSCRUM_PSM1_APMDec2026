@@ -2,7 +2,7 @@
 
 Application web autonome (un seul fichier HTML) pour préparer la certification **Professional Scrum Master I (PSM I)** de Scrum.org.
 
-Elle reprend la structure du *Portail de révision CISSP* (quiz FR, quiz EN, fiches REX, cheat sheet, glossaire), ajoute **5 innovations** pédagogiques et **5 onglets d'entraînement** supplémentaires.
+Structure du *Portail de révision PSM I* (quiz FR, quiz EN, fiches REX, cheat sheet, glossaire), ajoute **5 innovations** pédagogiques et **5 onglets d'entraînement** supplémentaires.
 
 - **Fichier :** `Portail_Revision_PSM_I.html` (environ 220 Ko)
 - **Référence :** Scrum Guide 2020 et Professional Scrum Competencies de Scrum.org
