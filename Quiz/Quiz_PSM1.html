@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz PSM I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+ /* Palette du kit PSM I : sarcelle, encre, ambre. Layout : barre d'onglets + colonne de lecture, palette de questions à droite en mode test */
+ --ink:#0f2a26; --teal:#0b6e63; --teal-soft:#e3f0ec; --amber:#e9a92c; --amber-soft:#fdf3dc;
+ --bg:#f5f8f7; --surface:#ffffff; --line:#d3e1dd; --muted:#5d716c;
+ --ok:#1e7b4a; --ok-soft:#e4f3ea; --bad:#b83a2e; --bad-soft:#fbe9e6; --warn:#a86a00; --warn-soft:#fdf0d8;
+ --display:"Source Serif 4", Georgia, "Times New Roman", serif;
+ --body:"IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+ color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+ :root:not([data-theme="light"]){
+  --ink:#e6f1ee; --teal:#5cc3b2; --teal-soft:#16302c; --amber:#f2bd55; --amber-soft:#3a2e14;
+  --bg:#0d1a18; --surface:#13231f; --line:#27403a; --muted:#9db3ad;
+  --ok:#5fcf8f; --ok-soft:#14321f; --bad:#f08a7c; --bad-soft:#3a1b17; --warn:#f2bd55; --warn-soft:#3a2e14;
+  color-scheme: dark;
+ }
+}
+:root[data-theme="dark"]{
+ --ink:#e6f1ee; --teal:#5cc3b2; --teal-soft:#16302c; --amber:#f2bd55; --amber-soft:#3a2e14;
+ --bg:#0d1a18; --surface:#13231f; --line:#27403a; --muted:#9db3ad;
+ --ok:#5fcf8f; --ok-soft:#14321f; --bad:#f08a7c; --bad-soft:#3a1b17; --warn:#f2bd55; --warn-soft:#3a2e14;
+ color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;flex-direction:column;margin-right:auto}
+.brand small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.brand strong{font-family:var(--display);font-size:20px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;border:1px solid transparent}
+nav.tabs a[aria-current="page"]{background:var(--teal);color:var(--surface)}
+nav.tabs a:not([aria-current="page"]):hover{border-color:var(--line);color:var(--ink)}
+main{padding:28px 0 60px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start;margin-bottom:24px}
+.hero h1{font-size:clamp(28px,4vw,40px);margin:6px 0 10px}
+.hero p{max-width:62ch;margin:0 0 8px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fact{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.fact span{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:10px 18px;border:1px solid var(--teal);background:var(--teal);color:var(--surface);font-weight:600}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1d1503}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.info{background:var(--teal-soft);color:var(--teal)}
+.testcard h2{font-size:22px;margin:6px 0}
+.testcard .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px}
+.t td{border-bottom:1px solid var(--line);padding:8px 6px;font-variant-numeric:tabular-nums}
+.tablebox{overflow-x:auto}
+.bar{height:8px;background:var(--teal-soft);border-radius:99px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;border-radius:99px}
+.delta.up{color:var(--ok);font-weight:700}.delta.down{color:var(--bad);font-weight:700}
+section+section{margin-top:22px}
+h2.sec{font-size:24px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.mode{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);cursor:pointer}
+.mode input{margin-top:4px;accent-color:var(--teal)}
+.mode:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+.mode b{display:block}
+ul.rules{margin:8px 0 0;padding-left:20px}
+ul.rules li{margin:4px 0}
+/* test */
+.testlayout{display:grid;grid-template-columns:1fr 260px;gap:20px;align-items:start}
+.qbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.timer{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.progress{flex:1;min-width:120px;height:6px;background:var(--teal-soft);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--teal)}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.qcard .qtext{font-size:19px;font-weight:600;margin:8px 0 16px;max-width:70ch}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--teal-soft);color:var(--teal)}
+.opt[aria-checked="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.opt[aria-checked="true"] .k{background:var(--teal);color:var(--surface)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)} .opt.correct .k{background:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)} .opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.actions .spacer,.spacer{flex:1}
+.flag{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 14px;font-weight:600}
+.flag[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--warn)}
+.feedback{margin-top:18px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.feedback .head{padding:12px 16px;font-weight:700}
+.feedback .head.ok{background:var(--ok-soft);color:var(--ok)} .feedback .head.bad{background:var(--bad-soft);color:var(--bad)}
+.why{padding:6px 16px 14px}
+.why ol{list-style:none;padding:0;margin:8px 0}
+.why li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.why li:last-child{border-bottom:0}
+.why .k{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--teal-soft);color:var(--teal)}
+.why li.good .k{background:var(--ok);color:var(--surface)} .why li.mine .k{background:var(--bad);color:var(--surface)}
+.why li .o{font-weight:600;font-size:14px}
+.why li p{margin:2px 0 0;font-size:14px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+.tip{border-radius:10px;padding:10px 12px;font-size:14px}
+.tip b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.tip.n{background:var(--teal-soft)} .tip.n b{color:var(--teal)}
+.tip.a{background:var(--amber-soft)} .tip.a b{color:var(--warn)}
+aside.pal{position:sticky;top:84px}
+.pal .grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.pal button{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;position:relative}
+.pal button.ans{background:var(--teal-soft);border-color:var(--teal)}
+.pal button.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pal button.ko{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.pal button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.pal button.fl::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.legend{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+/* résultats */
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{width:132px;height:132px;flex:none}
+.score h2{font-size:30px}
+.recos{display:grid;gap:10px}
+.reco{border-left:4px solid var(--c,var(--teal));background:var(--surface);border-radius:8px;padding:10px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reco b{display:block}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.review{display:grid;gap:14px}
+.review .qcard .qtext{font-size:17px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);max-width:440px;padding:22px}
+dialog::backdrop{background:rgba(5,15,13,.55)}
+.kbd{font-size:12px;color:var(--muted)}
+@media (max-width:860px){
+ .hero{grid-template-columns:1fr}
+ .testlayout{grid-template-columns:1fr}
+ aside.pal{position:static;order:-1}
+ .pal .grid10{grid-template-columns:repeat(10,1fr)}
+}
+@media (max-width:520px){
+ .wrap{padding:0 16px}
+ .pal .grid10{grid-template-columns:repeat(8,1fr)}
+ .qcard{padding:16px}
+ .qcard .qtext{font-size:17px}
+}
+@media (prefers-reduced-motion:no-preference){ .progress i,.bar i{transition:width .3s ease} }
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="brand"><small>PSM I · De Zéro à Héros</small><strong>Quiz de positionnement</strong></div>
+  <nav class="tabs" aria-label="Onglets">
+   <a href="#accueil" data-tab="accueil">Accueil</a>
+   <a href="#test-initial" data-tab="test-initial">Test initial</a>
+   <a href="#test-final" data-tab="test-final">Test final</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap" id="app"></main>
+<dialog id="confirm">
+ <h3 id="cfTitle">Terminer le test ?</h3>
+ <p id="cfText" class="muted"></p>
+ <div class="actions"><button class="btn ghost" id="cfNo" type="button">Continuer le test</button><button class="btn" id="cfYes" type="button">Terminer et voir mes résultats</button></div>
+</dialog>
+<script>
+const DATA = {"A":[[1,"Who is accountable for maximizing the value of the product resulting from the work of the Scrum Team?",["The Scrum Team as a whole","The Product Owner","The Developers","The stakeholders who fund the product"],1,["Tentant : toute la Scrum Team est accountable de créer un Increment de valeur. Mais maximiser la valeur du produit est l'accountability propre du PO.","Correct : c'est la première phrase du guide sur le Product Owner.","Les Developers créent l'Increment ; ils ne décident pas de ce qui maximise la valeur.","Les parties prenantes financent ou utilisent le produit ; elles n'ont pas d'accountability Scrum."],"Créer un Increment de valeur (toute la Scrum Team) ≠ maximiser la valeur du produit (le PO).","maximizing value → Product Owner"],[1,"Which best describes the size of a Scrum Team according to the Scrum Guide?",["3 to 9 Developers, plus the Product Owner and the Scrum Master","Typically 10 or fewer people","Exactly 7 people, plus or minus 2","As many people as needed to finish the Product Backlog on time"],1,["Règle du guide 2017, remplacée en 2020. Piège classique des anciens supports.","Correct : « typically 10 or fewer people ».","Mythe répandu, absent du guide.","Ajouter des personnes ralentit souvent l'équipe ; le guide recommande des équipes petites."],"« Typically » : un repère, pas une règle absolue.","Guide 2020 → 10 or fewer"],[1,"A Scrum Team has become too large to communicate effectively. What should it consider?",["Splitting into a front-end sub-team and a back-end sub-team","Reorganizing into multiple cohesive Scrum Teams focused on the same product","Appointing a lead Developer to coordinate the work","Asking the Scrum Master to manage task assignment"],1,["Les sous-équipes sont exclues ; un découpage par couche technique crée en plus des dépendances.","Correct : plusieurs Scrum Teams cohésives, avec le même Product Goal, le même Product Backlog et le même PO.","Pas de hiérarchie dans une Scrum Team.","Le Scrum Master n'assigne pas les tâches."],"Plusieurs équipes sur un produit = toujours un seul Product Backlog et un seul PO.","too large → multiple cohesive Scrum Teams"],[1,"The Scrum Master is accountable for:",["The Scrum Team's effectiveness","Increasing the team's velocity every Sprint","Making sure the Developers meet their Sprint forecast","The quality of the Increment"],0,["Correct : avec l'établissement de Scrum tel que le guide le définit.","La vélocité n'est pas dans le guide et n'est pas un objectif.","La sélection et le plan appartiennent aux Developers.","La qualité, via la Definition of Done, relève des Developers."],"Effectiveness (efficacité, faire les bonnes choses) ≠ efficiency (rendement).","SM → effectiveness"],[1,"Which statement about the Product Owner is true?",["The Product Owner can be a small committee if its decisions are unanimous","The Product Owner may delegate Product Backlog work but remains accountable","The Product Owner decides how many items the Developers take into the Sprint","Stakeholders can reorder the Product Backlog when the Product Owner is absent"],1,["Une personne, jamais un comité, même unanime.","Correct : on délègue le travail, pas l'accountability.","Les Developers sélectionnent les items, en discussion avec le PO.","L'ordre du backlog reste sous la responsabilité du PO."],"Déléguer le travail ≠ déléguer l'accountability.","delegate, but remains accountable"],[2,"What is the purpose of the Daily Scrum?",["To report progress to the Scrum Master","To inspect progress toward the Sprint Goal and adapt the Sprint Backlog as necessary","To update the Product Owner on the status of each item","To synchronize the Developers by answering three standard questions"],1,["Ce n'est pas un rapport au SM.","Correct : c'est la finalité donnée par le guide.","Le PO n'est pas le destinataire du Daily et n'est pas tenu d'y être.","Les trois questions ne sont plus imposées depuis 2020."],"Les Developers choisissent la structure et les techniques du Daily.","Daily → progress toward the Sprint Goal"],[2,"For a one-month Sprint, what is the timebox of the Sprint Review?",["2 hours","3 hours","4 hours","8 hours"],2,["Durée courante pour un Sprint de deux semaines en pratique, pas le maximum du guide.","C'est la timebox de la Retrospective.","Correct.","C'est la timebox du Sprint Planning."],"Planning 8 h · Review 4 h · Retro 3 h · Daily 15 min (Sprint d'un mois).","8 · 4 · 3 · 15"],[2,"During the Sprint, the Developers realize they cannot complete all the work they forecast. What should happen?",["Extend the Sprint by a few days to preserve the Sprint Goal","Renegotiate the scope of the Sprint Backlog with the Product Owner","Lower the Definition of Done for the remaining items","Cancel the Sprint and start a new one"],1,["La durée du Sprint est fixe.","Correct : le périmètre se clarifie et se renégocie avec le PO ; le Sprint Goal reste.","La qualité ne baisse pas pendant le Sprint.","On n'annule que si le Sprint Goal est obsolète, et c'est au PO de le faire."],"Goal fixe, scope flexible.","scope → renegotiate with the PO"],[2,"Who can cancel a Sprint?",["The Scrum Master, after consulting the team","The Product Owner","The Developers, by consensus","Senior management, when priorities change"],1,["Le SM n'a pas cette autorité.","Correct : seul le PO, si le Sprint Goal devient obsolète.","Les Developers ne peuvent pas annuler.","Le management peut influencer le PO, mais c'est lui qui décide."],"Une seule raison : le Sprint Goal est devenu obsolète.","cancel → only the PO"],[2,"Which event concludes the Sprint?",["Sprint Review","Sprint Retrospective","Release of the Increment","The last Daily Scrum"],1,["La Review est l'avant-dernier événement.","Correct.","Une release peut avoir lieu à tout moment ; ce n'est pas un événement.","Le Daily n'a rien de conclusif."],"Review, puis Retrospective, puis le Sprint suivant commence.","Retro concludes"],[2,"Which statement best describes Product Backlog refinement?",["A timeboxed event held in the middle of the Sprint","An ongoing activity to break down and add detail to Product Backlog items","A meeting reserved for the Product Owner and stakeholders","A phase completed before the first Sprint starts"],1,["Le refinement n'est pas un événement Scrum.","Correct.","Les Developers y participent : ils dimensionnent les items.","Le Product Backlog est émergent : il n'est jamais terminé."],"Le guide 2020 ne fixe plus de part de temps pour le refinement.","refinement = ongoing activity"],[3,"Who decides how the Developers turn Product Backlog items into Increments?",["The Scrum Master","The Product Owner, with the architect","The Developers","The Scrum Team, after a stakeholder vote"],2,["Le SM coache ; il ne décide pas du comment.","Le PO décide du quoi et de l'ordre ; il n'y a pas d'architecte dans Scrum.","Correct : « at the sole discretion of the Developers ».","Les parties prenantes ne votent pas sur le comment."],"Self-managing : qui, quoi, quand, comment.","how → Developers"],[3,"Two Developers disagree strongly about a technical approach. What should the Scrum Master do first?",["Decide the approach to keep the Sprint on track","Let the Developers work it out, facilitating if they need help","Escalate to the line manager of both Developers","Ask the Product Owner to choose"],1,["Décider à leur place affaiblit l'auto-gestion.","Correct : l'équipe d'abord ; le SM facilite si besoin.","L'escalade vient en dernier recours.","Le PO ne tranche pas les questions techniques."],"Faciliter n'est pas arbitrer.","first → let the team self-manage"],[3,"Who selects the Product Backlog items for the Sprint?",["The Product Owner","The Developers, through discussion with the Product Owner","The Scrum Master, based on velocity","The Product Owner and the stakeholders"],1,["Le PO propose et ordonne ; il ne fixe pas le volume.","Correct.","Le SM ne sélectionne pas.","Les parties prenantes ne sélectionnent pas."],"Ceux qui font le travail savent combien ils peuvent en faire.","select → Developers with the PO"],[4,"Which statement about burn-down charts is true?",["They are mandatory Scrum artifacts","They can help forecast progress but do not replace empiricism","The Scrum Master must update them after each Daily Scrum","They show the value delivered to customers"],1,["Ce ne sont pas des artefacts mais des pratiques complémentaires.","Correct : formulation proche du guide.","Aucune obligation, et ce n'est pas le rôle du SM.","Ils montrent du travail restant, pas de la valeur."],"Seul ce qui s'est déjà passé peut servir aux décisions prospectives.","useful, but not a replacement for empiricism"],[4,"When can an Increment be released?",["Only at the end of the Sprint","Only after the Sprint Review approves it","Whenever it meets the Definition of Done and the Product Owner decides to release it","Only after a dedicated release Sprint"],2,["Faux : on peut livrer avant la fin du Sprint.","La Review n'est pas une barrière à la livraison.","Correct.","Il n'y a pas de Sprint de release."],"Plusieurs releases par Sprint sont possibles.","Done → releasable at any time"],[5,"A Product Backlog item does not meet the Definition of Done at the end of the Sprint. What happens to it?",["It is presented at the Sprint Review as a partial Increment","It returns to the Product Backlog for future consideration","It moves automatically to the next Sprint Backlog","It is released with a known-issues note"],1,["Pas Done, pas présenté.","Correct.","Rien n'est automatique : le PO l'ordonne de nouveau, les Developers le sélectionnent ou non.","Il n'est pas livrable."],"Il peut revenir au Sprint suivant si le PO le remet en haut et que les Developers le sélectionnent.","undone → back to the Product Backlog"],[5,"Five Scrum Teams work on the same product. What is true about the Definition of Done?",["Each team defines its own Definition of Done","They must mutually define and comply with the same Definition of Done","The Product Owner defines it alone for all teams","Each team must use the organization's standard without any change"],1,["Faux pour un même produit.","Correct.","La DoD n'est pas fixée par le PO seul.","Le standard de l'organisation est un minimum ; les équipes peuvent le renforcer."],"Standard de l'organisation = minimum, jamais maximum.","one product → one DoD"],[5,"What is the Definition of Done?",["A list of acceptance criteria for each Product Backlog item","A formal description of the state of the Increment when it meets the quality measures required for the product","A checklist the Product Owner uses to accept work at the Sprint Review","The criteria an item must meet to be ready for Sprint Planning"],1,["Les critères d'acceptation sont propres à un item.","Correct.","La DoD n'est pas un outil d'acceptation par le PO en Review.","C'est une « Definition of Ready », pratique hors guide."],"DoD : tous les items ; critères d'acceptation : un item.","DoD = formal description"],[6,"Who attends the Sprint Review?",["Only the Scrum Team","The Scrum Team and key stakeholders invited by the Scrum Team","Senior management and the Product Owner","The Developers and the Scrum Master"],1,["Les parties prenantes clés y sont attendues.","Correct.","Le management n'est pas un participant défini par le guide.","Il manque le PO et les parties prenantes."],"Une session de travail, pas une démonstration.","Review → key stakeholders"],[6,"A stakeholder asks a Developer directly to add a small feature during the Sprint. What should the Developer do?",["Add it if it takes less than a day","Refer the stakeholder to the Product Owner","Add it to the Sprint Backlog and inform the Scrum Master","Ignore the request"],1,["Même petit, cela contourne le PO et peut menacer le Sprint Goal.","Correct.","Seul le PO ordonne le Product Backlog.","Ignorer n'est pas collaboratif ; on oriente vers le PO."],"Parties prenantes → PO → Product Backlog.","stakeholder request → PO"],[7,"The Developers keep asking the Scrum Master to solve their problems. What is the best coaching approach?",["Solve the problems quickly to protect the Sprint","Ask open questions to help the Developers find their own solutions","Give them the answers but let them implement them","Escalate the problems to management"],1,["Cela crée une dépendance envers le SM.","Correct.","Plus rapide, mais l'équipe n'apprend pas à s'auto-gérer.","Escalade prématurée."],"Le SM fait lever les obstacles hors de portée de l'équipe ; pour le reste, il coache.","coach → open questions"],[7,"Which of these is an impediment the Scrum Master should help remove?",["A Developer who prefers working on back-end tasks","A dependency on another department that blocks the team for days","A Product Backlog item that needs more detail","A disagreement about the wording of the Sprint Goal"],1,["Préférence individuelle : l'équipe s'organise.","Correct : un obstacle hors du contrôle de l'équipe.","Le refinement traite ce point (PO et Developers).","La Scrum Team le règle au Sprint Planning."],"Faire lever un obstacle ≠ tout régler soi-même.","impediment = beyond the team's control"],[7,"How does the Scrum Master serve the organization?",["By reporting team performance metrics to management","By leading, training and coaching the organization in its Scrum adoption","By approving each team's Definition of Done","By assigning Product Owners to products"],1,["Le reporting n'est pas un service décrit par le guide.","Correct.","La DoD vient de l'organisation ou de la Scrum Team.","Ce n'est pas le rôle du SM."],"Il lève aussi les barrières entre parties prenantes et Scrum Teams.","SM serves team, PO, organization"],[8,"Scrum is founded on:",["Empiricism and lean thinking","Empiricism and detailed planning","Lean thinking and command and control","Predictive planning and iterative delivery"],0,["Correct (guide 2020).","La planification détaillée en amont contredit l'empirisme.","Le command and control est l'inverse de l'auto-gestion.","La planification prédictive n'est pas un fondement de Scrum."],"Empirisme + lean thinking.","empiricism + lean"],[8,"What are the three pillars of empiricism?",["Transparency, Inspection, Adaptation","Commitment, Courage, Focus","Planning, Execution, Review","Openness, Respect, Trust"],0,["Correct.","Ce sont des valeurs.","Ce ne sont pas des piliers Scrum.","Deux valeurs et leur résultat, la confiance."],"Piliers ≠ valeurs : 3 piliers, 5 valeurs.","T · I · A"],[8,"Why is transparency essential in Scrum?",["It allows management to control the team","Inspection without transparency is misleading and wasteful","It is required for compliance audits","It replaces the need for inspection"],1,["Ce n'est pas un outil de contrôle.","Correct : formulation du guide.","Ce n'est pas la raison donnée par le guide.","Elle rend l'inspection possible, elle ne la remplace pas."],"Transparence → inspection → adaptation.","transparency enables inspection"],[8,"When should adaptation occur?",["At the next Sprint Retrospective","As soon as possible when a deviation exceeds acceptable limits","Only after the Product Owner approves it","At the end of each release"],1,["Attendre la Retro retarde la correction.","Correct.","L'adaptation n'attend pas une approbation du PO pour tout.","Bien trop tard."],"Une équipe habilitée (empowered) s'adapte plus vite.","adapt as soon as possible"],[9,"What is the commitment for the Product Backlog?",["The Sprint Goal","The Product Goal","The Definition of Done","The release plan"],1,["C'est l'engagement du Sprint Backlog.","Correct.","C'est l'engagement de l'Increment.","Il n'y a pas de release plan dans le guide."],"PG · SG · DoD.","Product Backlog → Product Goal"],[9,"Who owns the Sprint Backlog?",["The Product Owner","The Scrum Team","The Developers","The Scrum Master"],2,["Le PO peut aider à clarifier, il ne le modifie pas.","Tentant : la Scrum Team définit le Sprint Goal. Mais le Sprint Backlog est un plan par et pour les Developers.","Correct.","Non."],"Sprint Goal défini par la Scrum Team ; plan des Developers.","by and for the Developers"],[9,"How many Increments can be created during a Sprint?",["Exactly one, presented at the Sprint Review","One or more, each additive to all prior Increments","One per Product Backlog item, each released separately","As many as the Product Owner approves during the Sprint"],1,["Le guide permet plusieurs Increments par Sprint.","Correct : additifs et vérifiés.","Un Increment ne correspond pas forcément à un item, et livrer est une décision distincte.","Le PO n'approuve pas la création d'un Increment : la DoD fait foi."],"La somme des Increments est présentée en Review.","multiple Increments, additive"],[9,"Which of these is NOT a Scrum artifact?",["Product Backlog","Sprint Backlog","Increment","Burn-down chart"],3,["C'est un artefact.","C'est un artefact.","C'est un artefact.","Correct : une pratique complémentaire."],"3 artefacts, 3 engagements.","only 3 artifacts"],[10,"The Developers ask the Scrum Master to run their Daily Scrum. What should the Scrum Master do?",["Run it, since facilitation is part of the role","Ensure it takes place and teach the Developers to keep it within 15 minutes","Cancel it on days when the team is busy","Replace it with a written status report"],1,["Tentant, mais le Daily appartient aux Developers.","Correct.","Le Daily a lieu chaque jour du Sprint.","Ce n'est pas l'objectif du Daily."],"Le SM veille à ce que l'événement ait lieu ; il n'est pas tenu de l'animer.","ensure, not run"],[10,"What is the role of a facilitator in a Scrum event?",["To decide when the group cannot agree","To help the group reach the purpose of the event while staying neutral on content","To take notes and distribute minutes","To represent management's view"],1,["Décider à la place du groupe, ce n'est plus faciliter.","Correct.","Tâche administrative.","Non."],"Le processus, oui ; le contenu, non.","neutral facilitator"],[11,"Which of the following is a Scrum value?",["Transparency","Openness","Accountability","Predictability"],1,["C'est un pilier.","Correct.","Un concept Scrum, pas une valeur.","Un bénéfice recherché, pas une valeur."],"Commitment, Focus, Openness, Respect, Courage.","C · F · O · R · C"],[11,"A Developer tells the team early that an item will not be finished, even though it is uncomfortable. Which values does this most demonstrate?",["Focus and Respect","Openness and Courage","Commitment and Focus","Respect and Commitment"],1,["Pas le cœur de la situation.","Correct : parler tôt des difficultés demande ouverture et courage.","Moins directement lié.","Moins directement lié."],"Openness = parler du travail et des difficultés ; Courage = affronter les sujets durs.","say it early → openness + courage"],[12,"Who is responsible for sizing Product Backlog items?",["The Product Owner","The Developers who will be doing the work","The Scrum Master","The Scrum Team and the stakeholders together"],1,["Le PO peut influencer en clarifiant, il ne dimensionne pas.","Correct.","Non.","Les parties prenantes ne dimensionnent pas."],"Le PO aide les Developers à comprendre et à arbitrer.","sizing → Developers"],[12,"How is the Product Backlog best described?",["A prioritized list of requirements approved by stakeholders","An emergent, ordered list of what is needed to improve the product","A complete specification frozen after the first Sprint","A list of tasks for the current Sprint"],1,["« Prioritized » et « approved » ne sont pas les mots du guide.","Correct.","Le backlog est émergent.","C'est le Sprint Backlog."],"Ordered dit plus que prioritized.","emergent, ordered"],[13,"Which is the best indicator that a product is delivering value?",["The number of features released","The team's velocity trend","Measured outcomes such as customer satisfaction and usage","The percentage of the Product Backlog completed"],2,["C'est de l'output.","Indicateur interne, pas de la valeur.","Correct.","C'est de l'output."],"Outcome > output.","value = outcomes"],[13,"Which are the four Key Value Areas of Evidence-Based Management?",["Current Value, Unrealized Value, Ability to Innovate, Time to Market","Velocity, Quality, Cost, Scope","Current Value, Velocity, Time to Market, Customer Satisfaction","Revenue, Cost, Risk, Ability to Innovate"],0,["Correct.","Indicateurs de projet classiques.","Mélange partiel : la vélocité n'en fait pas partie.","Mélange partiel."],"EBM est un guide Scrum.org distinct du Scrum Guide.","C · U · A · T"]],"B":[[1,"Which statement about the Developers is true?",["Developers are only the people who write code","Developers are the people committed to creating any aspect of a usable Increment each Sprint","Testers and designers form a separate group alongside the Developers","Developers report to the Scrum Master"],1,["« Developer » couvre toutes les compétences.","Correct.","Pas de sous-groupe dans la Scrum Team.","Pas de hiérarchie."],"Aucun autre titre que Developer.","any aspect of a usable Increment"],[1,"Who is accountable for creating a valuable, useful Increment every Sprint?",["The Developers","The Product Owner","The entire Scrum Team","The Scrum Master"],2,["Tentant : ils construisent l'Increment. Mais le guide attribue cette accountability à toute l'équipe.","Le PO maximise la valeur ; il n'est pas seul accountable de l'Increment.","Correct.","Non."],"Distinguez l'Increment (toute l'équipe) de la valeur du produit (PO).","entire Scrum Team"],[1,"For the Product Owner to succeed, what must the organization do?",["Give the Product Owner authority over the Developers' work assignments","Respect the Product Owner's decisions","Have a committee validate the Product Owner's choices","Let the Scrum Master approve the order of the Product Backlog"],1,["Le PO n'assigne pas le travail.","Correct.","Un comité de validation affaiblit le PO.","Non."],"Ses décisions se voient dans le contenu et l'ordre du backlog.","respect the PO's decisions"],[1,"Within a Scrum Team, there are:",["No sub-teams or hierarchies","Sub-teams only when the team exceeds 10 people","A hierarchy led by the Scrum Master","Sub-teams organized by specialty"],0,["Correct.","Trop grande → plusieurs Scrum Teams, pas des sous-équipes.","Non.","Non."],"Une unité cohésive centrée sur le Product Goal.","no sub-teams"],[1,"What does cross-functional mean for a Scrum Team?",["Every member has every skill","The members have all the skills necessary to create value each Sprint","Each member rotates between roles every Sprint","Members come from several departments and report to their managers"],1,["Faux : c'est collectif, pas individuel.","Correct.","Non.","Le rattachement hiérarchique n'est pas le sujet."],"Les compétences de l'équipe, pas de chaque membre.","skills of the team"],[2,"What is the timebox of the Daily Scrum?",["15 minutes for one-month Sprints, shorter for shorter Sprints","15 minutes","15 minutes per Developer","30 minutes"],1,["Piège : seuls Planning, Review et Retro raccourcissent avec le Sprint.","Correct.","Non.","Non."],"Le Daily reste à 15 minutes quelle que soit la durée du Sprint.","15 minutes, always"],[2,"Which topics are addressed during Sprint Planning?",["Why the Sprint is valuable, what can be Done, and how the work will get done","What was done yesterday, what will be done today, and any impediments","What went well and what can be improved","Which stakeholders will attend the Sprint Review"],0,["Correct.","Les anciennes questions du Daily.","Les thèmes de la Retrospective.","Non."],"Why · What · How.","Why → What → How"],[2,"When must the Sprint Goal be finalized?",["Before Sprint Planning begins","Prior to the end of Sprint Planning","By the first Daily Scrum","At any time during the Sprint"],1,["Le PO propose une idée de valeur, mais la Scrum Team définit le Sprint Goal pendant le Planning.","Correct.","Trop tard.","Non : il est fixe pendant le Sprint."],"Le PO propose ; la Scrum Team définit.","finalized by the end of Planning"],[2,"What happens between two Sprints?",["A short planning break of one or two days","Nothing: a new Sprint starts immediately after the previous one","A hardening period to fix defects","A release Sprint to deploy the Increment"],1,["Pas de pause.","Correct.","Non.","Non."],"Des Sprints consécutifs, de durée constante.","starts immediately"],[2,"What is inspected during the Sprint Retrospective?",["The Increment and the Product Backlog","Individuals, interactions, processes, tools, and the Definition of Done","The individual performance of each Developer","The budget and the release plan"],1,["C'est l'objet de la Review.","Correct.","Pas d'évaluation individuelle.","Non."],"La DoD peut y être renforcée.","individuals, interactions, processes, tools, DoD"],[2,"Why are Scrum events ideally held at the same time and place?",["To satisfy management reporting","To reduce complexity","To make stakeholder attendance mandatory","Because the Scrum Master books the room"],1,["Non.","Correct.","Non.","Non."],"La régularité réduit le besoin de réunions hors Scrum.","reduce complexity"],[3,"Self-managing means the Scrum Team internally decides:",["Who does what, when, and how","Only how to implement the work","What the Product Goal should be","Who should join or leave the organization"],0,["Correct.","Trop restrictif : c'était l'esprit de « self-organizing » (2017).","Le Product Goal relève du PO.","Hors du périmètre de l'équipe."],"Le PO garde l'ordre du backlog.","who, what, when, how"],[3,"A manager wants to assign specific Product Backlog items to specific Developers. What should the Scrum Master do?",["Accept, since the manager knows everyone's skills","Explain that the Developers self-manage and decide who works on what","Let the Product Owner assign the items instead","Assign the items personally to avoid conflict"],1,["Cela viole l'auto-gestion.","Correct.","Le PO n'assigne pas non plus.","Non."],"Le SM lève les barrières organisationnelles.","Developers decide who does what"],[3,"During the Sprint, who adapts the plan to achieve the Sprint Goal?",["The Scrum Master","The Product Owner","The Developers","The stakeholders"],2,["Non.","Le PO clarifie et renégocie le périmètre, mais n'adapte pas le plan.","Correct.","Non."],"Chaque jour au Daily, et à tout moment si besoin.","Developers adapt daily"],[4,"Management asks the team to commit to a fixed date for delivering the whole Product Backlog. What is the best response?",["Commit, since Scrum guarantees predictable delivery","Provide a forecast based on past performance and update it as the work emerges","Refuse to share any information until the work is done","Double the estimates to be safe"],1,["Scrum n'offre pas de garantie ; il optimise la prévisibilité.","Correct.","Manque de transparence.","Pas empirique."],"Une prévision n'est pas une promesse.","forecast from the past"],[4,"Where is progress toward the Product Goal inspected?",["At the Daily Scrum","At the Sprint Review","At the Sprint Retrospective","Only at release time"],1,["Le Daily inspecte le progrès vers le Sprint Goal.","Correct.","La Retro porte sur l'amélioration.","Trop tard."],"Daily → Sprint Goal ; Review → Product Goal.","Product Goal → Review"],[5,"The organization has a Definition of Done as a standard. What must the Scrum Team do?",["Follow it as a minimum","Replace it with its own","Follow it only for release Sprints","Ask the Product Owner to approve any change"],0,["Correct.","Le standard s'impose à l'équipe.","Non.","Non."],"L'équipe peut la renforcer.","minimum"],[5,"To meet the Sprint Goal, the Developers want to skip the automated tests required by the Definition of Done. What should happen?",["Allow it once, if the Product Owner agrees","Keep the Definition of Done and renegotiate scope with the Product Owner","Skip the tests and add a technical debt item","Ask the Scrum Master to decide"],1,["La qualité ne baisse pas, même avec l'accord du PO.","Correct.","Cela crée de la dette et un Increment non Done.","Non."],"Goal fixe, qualité fixe, scope flexible.","never lower the DoD"],[5,"What is true about the Definition of Done and acceptance criteria?",["They are the same thing","The Definition of Done applies to all items; acceptance criteria are specific to an item","Acceptance criteria replace the Definition of Done for complex items","The Product Owner writes the Definition of Done; the Developers write acceptance criteria"],1,["Non.","Correct.","Non.","Non."],"Les critères d'acceptation sont une pratique complémentaire.","DoD: all · criteria: one"],[6,"What is the stakeholders' role at the Sprint Review?",["To formally approve the Increment","To collaborate with the Scrum Team on what to do next","To evaluate individual Developers","To set the Sprint Goal for the next Sprint"],1,["La Review n'est pas une barrière d'approbation.","Correct.","Non.","Le Sprint Goal est défini au Planning par la Scrum Team."],"Le Product Backlog peut être ajusté.","collaborate"],[6,"Who is accountable for ensuring that stakeholders understand the Product Backlog?",["The Scrum Master","The Product Owner","The Developers","Senior management"],1,["Le SM peut aider le PO, mais l'accountability reste au PO.","Correct : transparent, visible et compris.","Non.","Non."],"Le SM facilite la collaboration avec les parties prenantes sur demande.","PB understood → PO"],[7,"The Product Owner struggles to write clear Product Backlog items. How can the Scrum Master help?",["Write the items for the Product Owner","Help find techniques for effective Product Backlog management and clear items","Ask the Developers to take over Product Backlog management","Escalate to management to replace the Product Owner"],1,["Cela crée une dépendance.","Correct.","Non.","Prématuré."],"Le SM sert aussi le PO.","help find techniques"],[7,"A new team is unfamiliar with Scrum. Which stance should the Scrum Master emphasize first?",["Coaching, using only open questions","Teaching the Scrum framework","Observing silently","Managing the team's tasks"],1,["Sans connaissances de base, questionner ne suffit pas.","Correct.","Insuffisant au démarrage.","Non."],"On choisit la posture selon la maturité de l'équipe.","new team → teach first"],[7,"Which question is the best example of coaching?",["Why didn't you finish the item?","What options do you see to reach the Sprint Goal?","Can you get it done by tomorrow?","Shall I talk to the Product Owner for you?"],1,["Ton accusateur.","Correct : ouverte et tournée vers la solution.","Fermée et directive.","Crée une dépendance."],"Questions ouvertes, sans jugement.","open, solution-focused"],[8,"Scrum uses an iterative, incremental approach to:",["Maximize resource utilization","Optimize predictability and control risk","Eliminate the need for planning","Guarantee the delivery of the full scope"],1,["Ce n'est pas l'objectif.","Correct.","Non.","Non."],"Seul le passé sert à décider.","predictability + risk"],[8,"Inspection should be:",["As frequent as possible, even if it disrupts work","Frequent and diligent, without getting in the way of work","Performed only by the Scrum Master","Done once at the end of each release"],1,["Trop fréquente, elle gêne le travail.","Correct.","Non.","Trop rare."],"Les événements donnent le rythme de l'inspection.","diligent, not disruptive"],[8,"Which kind of problem is Scrum designed for?",["Simple, repetitive problems","Complex problems where more is unknown than known","Problems with fully known requirements","Software development problems only"],1,["Non.","Correct.","Non.","Scrum s'utilise dans de nombreux domaines."],"Complexe ≠ compliqué.","complex"],[8,"Adapting quickly is harder when:",["The team uses short Sprints","The people involved are not empowered or self-managing","The Product Backlog is ordered","Stakeholders attend the Sprint Review"],1,["Au contraire.","Correct : formulation du guide.","Non.","Non."],"Habilitation + auto-gestion = adaptation rapide.","empowered"],[9,"What does the Sprint Backlog consist of?",["The Sprint Goal, the selected Product Backlog items, and the plan for delivering them","Only the selected Product Backlog items","The tasks the Scrum Master assigns to each Developer","The Product Goal and the Sprint Goal"],0,["Correct : why, what, how.","Incomplet.","Non.","Non."],"Une image en temps réel, mise à jour pendant le Sprint.","Goal + items + plan"],[9,"What is the commitment for the Increment?",["The Sprint Goal","The Product Goal","The Definition of Done","The acceptance criteria"],2,["Engagement du Sprint Backlog.","Engagement du Product Backlog.","Correct.","Pratique complémentaire."],"Un Increment naît quand un item satisfait la DoD.","Increment → DoD"],[9,"How many Product Goals can a Scrum Team pursue at a time?",["One per Sprint","One","As many as there are stakeholders","One per Scrum Team on the product"],1,["C'est le Sprint Goal qui change à chaque Sprint ; le Product Goal est à long terme.","Correct.","Non.","Plusieurs équipes sur un produit partagent le même Product Goal."],"On l'atteint ou on l'abandonne avant le suivant.","one Product Goal at a time"],[9,"Who can change the Sprint Backlog during the Sprint?",["The Product Owner","The Developers","The Scrum Master","Anyone on the Scrum Team"],1,["Le PO renégocie le périmètre avec les Developers mais ne modifie pas directement leur plan.","Correct.","Non.","Non."],"Par et pour les Developers.","Developers"],[10,"The Sprint Retrospective keeps running over its timebox. What should the Scrum Master do?",["Extend the timebox, since improvement matters most","Help the team stay within the timebox, for example with visible time and focused techniques","Skip the next Retrospective to save time","Run it alone and share the conclusions"],1,["La timebox est un maximum.","Correct.","Non.","Non."],"Des événements positifs, productifs et dans la timebox.","keep within the timebox"],[10,"During Sprint Planning, two people do all the talking while the others stay silent. What is the best facilitation approach?",["Let the two experts decide, since they know best","Use techniques that give everyone a voice, such as small-group discussions","Ask the Product Owner to make the decisions","End the meeting early"],1,["L'équipe perd l'intelligence collective.","Correct (par exemple 1-2-4-All).","Non.","Non."],"Techniques de facilitation : pratique complémentaire (Liberating Structures).","give everyone a voice"],[11,"Under pressure, the Developers refuse to add work that would endanger the Sprint Goal. Which value does this best show?",["Openness","Courage","Respect","Focus"],1,["Pertinent, mais moins central.","Correct : faire ce qui est juste malgré la pression.","Moins directement lié.","En partie."],"Courage = faire ce qui est juste et traiter les problèmes difficiles.","say no → courage"],[11,"When the Scrum values are lived, what do they build?",["Velocity","Trust","Hierarchy","Documentation"],1,["Non.","Correct.","Non.","Non."],"Les piliers empiriques prennent vie.","values → trust"],[12,"When is a Product Backlog item considered ready for selection in Sprint Planning?",["When it meets a Definition of Ready signed by the Product Owner","When it can be Done by the Scrum Team within one Sprint","When it has been estimated in story points","When stakeholders have approved it"],1,["La Definition of Ready est hors guide.","Correct.","Les story points sont hors guide.","Non."],"« Deemed ready for selection ».","Done within one Sprint"],[12,"Which attributes do Product Backlog items typically have?",["Description, order, and size","Owner, deadline, and budget","Priority, assignee, and status","Story points and business value only"],0,["Correct.","Non.","Non.","Trop restrictif."],"Les attributs varient selon le domaine.","description, order, size"],[13,"What does Unrealized Value measure in Evidence-Based Management?",["The value currently delivered to customers","The potential future value that could be realized by meeting all customer needs","The time it takes to deliver new features","The team's ability to innovate"],1,["C'est Current Value.","Correct.","C'est Time to Market.","C'est Ability to Innovate."],"Quatre zones complémentaires.","Unrealized = potential"],[13,"The team delivers many features, but customer usage stays flat. What does this suggest?",["The team needs a higher velocity","Output is high but outcomes are not; the Product Owner should revisit what delivers value","The Scrum Master should increase the number of releases","Stakeholders should stop attending the Sprint Review"],1,["Plus d'output ne règle rien.","Correct.","Ne traite pas la cause.","Non."],"Outcome > output.","measure outcomes"]]};
+const AXES = {1:"Scrum Team",2:"Events",3:"Self-Managing Teams",4:"Forecasting & Release Planning",5:"Done (Definition of Done)",6:"Stakeholders & Customers",7:"Coaching",8:"Empiricism",9:"Artifacts",10:"Facilitation",11:"Scrum Values",12:"Product Backlog Management",13:"Product Value"};
+const WEIGHT = {1:10,2:12,3:5,4:5,5:6,6:4,7:5,8:7,9:8,10:4,11:5,12:5,13:4};
+const ADVICE = {
+ 1:["Mémos 05 à 08","PO = valeur et backlog ; SM = efficacité et Scrum ; Developers = comment et qualité. Une personne pour le PO, aucune sous-équipe."],
+ 2:["Mémos 10 à 15","Récitez 8 · 4 · 3 · 15 et la finalité de chaque événement. Le Refinement n'est pas un événement ; seul le PO annule."],
+ 3:["Mémo 09","Qui, quoi, quand, comment : l'équipe d'abord. Le SM facilite, il n'arbitre pas et n'assigne pas."],
+ 4:["Mémo 20","Une prévision n'est pas une promesse. Burn-down et burn-up aident sans remplacer l'empirisme. Release possible à tout moment."],
+ 5:["Mémo 18","Pas Done, pas montré. Une DoD commune par produit ; le standard de l'organisation est un minimum."],
+ 6:["Mémos 14 et 20","Les demandes passent par le PO. La Review est une session de travail avec les parties prenantes clés, pas une barrière."],
+ 7:["Mémo 07","Questions ouvertes ; enseigner d'abord à une équipe débutante ; faire lever les obstacles hors de portée de l'équipe."],
+ 8:["Mémos 03 et 04","Empirisme + lean thinking. T → I → A : inspecter sans transparence trompe ; s'adapter au plus vite."],
+ 9:["Mémo 16","PG · SG · DoD. Le Sprint Backlog est par et pour les Developers ; plusieurs Increments par Sprint."],
+ 10:["Mémo 07","Veiller à ce qu'un événement ait lieu ≠ l'animer. Neutralité sur le contenu, respect de la timebox."],
+ 11:["Mémo 19","C · F · O · R · C. La transparence est un pilier, pas une valeur. Les valeurs vécues construisent la confiance."],
+ 12:["Mémo 17","Liste ordonnée et émergente ; les Developers dimensionnent ; un item faisable en un Sprint est prêt pour la sélection."],
+ 13:["Mémo 20","Outcome > output. EBM : Current Value, Unrealized Value, Ability to Innovate, Time to Market."]
+};
+const TESTS = {
+ "test-initial": { key:"A", label:"Test initial", sub:"À faire avant la formation", qs: DATA.A },
+ "test-final":   { key:"B", label:"Test final",   sub:"À faire après la formation", qs: DATA.B }
+};
+const DURATION = 30 * 60, PASS = 85, L = "ABCD";
+const store = {
+ get(k){ try { return JSON.parse(localStorage.getItem("psm1-quiz-" + k)); } catch(e){ return null; } },
+ set(k,v){ try { localStorage.setItem("psm1-quiz-" + k, JSON.stringify(v)); } catch(e){} },
+ del(k){ try { localStorage.removeItem("psm1-quiz-" + k); } catch(e){} }
+};
+const app = document.getElementById("app");
+let state = {}; // par test : attempt en cours
+let timerId = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const color = p => p >= PASS ? "var(--ok)" : p >= 70 ? "var(--warn)" : "var(--bad)";
+const level = p => p >= PASS ? ["Maîtrisé","ok"] : p >= 70 ? ["Fragile","warn"] : ["À travailler","bad"];
+
+function route(){
+ const h = (location.hash || "#accueil").slice(1);
+ const tab = TESTS[h] ? h : "accueil";
+ document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
+ clearInterval(timerId); timerId = null;
+ if (tab === "accueil") renderHome(); else renderTest(tab);
+ window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- ACCUEIL ---------- */
+function renderHome(){
+ const rA = store.get("result-test-initial"), rB = store.get("result-test-final");
+ const card = (id, r) => {
+  const t = TESTS[id], prog = store.get("attempt-" + id);
+  let status = '<span class="chip info">Pas encore passé</span>';
+  if (prog && !r) status = '<span class="chip warn">En cours</span>';
+  if (r) status = '<span class="chip ' + (r.pct >= PASS ? "ok" : r.pct >= 70 ? "warn" : "bad") + '">' + r.pct + ' % · ' + r.correct + '/40</span>';
+  return '<div class="card testcard"><div class="eyebrow">' + t.sub + '</div><h2>' + t.label + '</h2>' +
+   '<p class="muted" style="margin:0">40 questions en anglais · 30 minutes · seuil 85 %</p>' +
+   '<div class="row">' + status + '<span class="spacer"></span><a class="btn" href="#' + id + '">' + (r ? "Voir le résultat" : prog ? "Reprendre" : "Commencer") + '</a></div></div>';
+ };
+ let bilan = "";
+ if (rA || rB) {
+  const rows = Object.keys(AXES).map(ax => {
+   const a = rA ? rA.byAxis[ax] : null, b = rB ? rB.byAxis[ax] : null;
+   const pa = a ? Math.round(a.ok / a.n * 100) : null, pb = b ? Math.round(b.ok / b.n * 100) : null;
+   const d = pa != null && pb != null ? pb - pa : null;
+   const ref = pb != null ? pb : pa;
+   return '<tr><td>' + ax + '. ' + AXES[ax] + '</td><td>' + (pa != null ? pa + " %" : "–") + '</td><td>' + (pb != null ? pb + " %" : "–") + '</td><td>' +
+    (d != null ? '<span class="delta ' + (d > 0 ? "up" : d < 0 ? "down" : "") + '">' + (d > 0 ? "+" : "") + d + '</span>' : "–") + '</td><td style="width:22%"><div class="bar"><i style="width:' + (ref || 0) + '%;background:' + color(ref || 0) + '"></i></div></td></tr>';
+  }).join("");
+  const last = rB || rA;
+  bilan = '<section><h2 class="sec">Mon bilan</h2><div class="grid g2"><div class="card"><div class="tablebox"><table class="t"><thead><tr><th>Axe</th><th>Initial</th><th>Final</th><th>Écart</th><th>Niveau</th></tr></thead><tbody>' + rows +
+   '<tr><td><b>Total</b></td><td><b>' + (rA ? rA.pct + " %" : "–") + '</b></td><td><b>' + (rB ? rB.pct + " %" : "–") + '</b></td><td>' + (rA && rB ? '<span class="delta ' + (rB.pct - rA.pct >= 0 ? "up" : "down") + '">' + (rB.pct - rA.pct >= 0 ? "+" : "") + (rB.pct - rA.pct) + '</span>' : "–") + '</td><td></td></tr></tbody></table></div></div>' +
+   '<div class="card"><div class="eyebrow">Recommandations</div>' + recoHTML(last, rA && rB ? rA : null) + '</div></div></section>';
+ }
+ app.innerHTML =
+  '<div class="hero"><div><div class="eyebrow">Professional Scrum Master I · Scrum Guide 2020</div><h1>Mesurez votre niveau avant et après la formation</h1>' +
+  '<p>Deux tests de 40 questions en anglais, au rythme de l\'examen réel : 45 secondes par question. Chaque question a des réponses proches ; une seule est juste.</p>' +
+  '<p class="muted">Faites le test initial avant la formation, le test final après. Le bilan compare vos résultats axe par axe et vous dit quoi réviser.</p></div>' +
+  '<div class="facts"><div class="fact"><b>40</b><span>questions par test</span></div><div class="fact"><b>30 min</b><span>chronomètre</span></div><div class="fact"><b>85 %</b><span>seuil de réussite</span></div><div class="fact"><b>13</b><span>axes de l\'examen</span></div></div></div>' +
+  '<section><div class="grid g2">' + card("test-initial", rA) + card("test-final", rB) + '</div></section>' + bilan +
+  '<section><h2 class="sec">Deux modes de passage</h2><div class="grid g2">' +
+  '<div class="card"><div class="eyebrow">Mode Learn</div><h3 style="margin:4px 0 6px">Apprendre en répondant</h3><p class="muted" style="margin:0">Après chaque réponse : la bonne réponse, pourquoi chaque option est juste ou fausse, la nuance à retenir et une astuce. Idéal pendant la formation.</p></div>' +
+  '<div class="card"><div class="eyebrow">Mode Examen</div><h3 style="margin:4px 0 6px">Conditions réelles</h3><p class="muted" style="margin:0">Aucune correction pendant le test, marquage des questions à revoir, envoi automatique à 30:00. Corrigé complet à la fin.</p></div></div></section>' +
+  '<section><h2 class="sec">Répartition des questions</h2><div class="card tablebox"><table class="t"><thead><tr><th>Axe</th><th>Questions par test</th><th>Poids estimé à l\'examen (sur 80)</th></tr></thead><tbody>' +
+  Object.keys(AXES).map(ax => '<tr><td>' + ax + '. ' + AXES[ax] + '</td><td>' + DATA.A.filter(q => q[0] == ax).length + '</td><td>' + WEIGHT[ax] + '</td></tr>').join("") +
+  '</tbody></table><p class="muted" style="font-size:13px;margin:10px 0 0">Répartition pédagogique estimée : Scrum.org ne publie pas de répartition officielle. Questions originales inspirées du Scrum Guide 2020 ; elles ne reproduisent pas l\'examen officiel.</p></div></section>';
+}
+
+function recoHTML(r, before){
+ const axes = Object.keys(AXES).map(ax => ({ ax, p: Math.round(r.byAxis[ax].ok / r.byAxis[ax].n * 100) })).sort((a, b) => a.p - b.p);
+ let g;
+ if (r.pct >= 90) g = ["Prêt pour l'examen", "Vous dépassez 90 %. Refaites un examen blanc de 80 questions sous 48 h pour confirmer, puis réservez votre passage.", "var(--ok)"];
+ else if (r.pct >= PASS) g = ["Seuil atteint, à consolider", "Vous êtes au-dessus de 85 %. Visez 90 % de manière régulière avant de passer : la marge compte le jour J.", "var(--ok)"];
+ else if (r.pct >= 70) g = ["Proche du but", "Il manque quelques points. Travaillez en priorité les axes ci-dessous, puis refaites un test en mode Examen.", "var(--warn)"];
+ else g = ["Bases à construire", "Reprenez le Scrum Guide 2020 et les 21 mémos dans l'ordre, en mode Learn, avant tout examen blanc.", "var(--bad)"];
+ let html = '<div class="recos" style="margin-top:10px"><div class="reco" style="--c:' + g[2] + '"><b>' + g[0] + '</b>' + g[1] + '</div>';
+ if (before) {
+  const d = r.pct - before.pct;
+  html += '<div class="reco" style="--c:var(--teal)"><b>Progression : ' + (d >= 0 ? "+" : "") + d + ' points</b>De ' + before.pct + ' % au test initial à ' + r.pct + ' % au test final.</div>';
+ }
+ const weak = axes.filter(a => a.p < PASS).slice(0, 4);
+ if (!weak.length) html += '<div class="reco" style="--c:var(--ok)"><b>Aucun axe sous 85 %</b>Gardez le rythme : la page « Les 21 formules » chaque matin et un examen blanc par semaine.</div>';
+ weak.forEach(a => { html += '<div class="reco" style="--c:' + color(a.p) + '"><b>Axe ' + a.ax + ' · ' + AXES[a.ax] + ' : ' + a.p + ' %</b>' + ADVICE[a.ax][1] + ' <span class="muted">À relire : ' + ADVICE[a.ax][0] + ' (livret 21 mémos), Top 100 des pièges, glossaire bilingue.</span></div>'; });
+ return html + '</div>';
+}
+
+/* ---------- TEST ---------- */
+function newAttempt(id, mode){
+ const qs = TESTS[id].qs;
+ const order = shuffle(qs.map((_, i) => i));
+ return { id, mode, order, perm: order.map(() => shuffle([0,1,2,3])), ans: order.map(() => null), locked: order.map(() => false), flag: order.map(() => false), cur: 0, start: Date.now(), elapsed: 0 };
+}
+function saveAttempt(at){ store.set("attempt-" + at.id, at); }
+function getAttempt(id){ if (state[id]) return state[id]; const s = store.get("attempt-" + id); if (s) state[id] = s; return state[id] || null; }
+function elapsed(at){ return at.elapsed + (Date.now() - at.start) / 1000; }
+
+function renderTest(id){
+ const t = TESTS[id];
+ const res = store.get("result-" + id);
+ const at = getAttempt(id);
+ if (at) return renderQuestion(at);
+ if (res && res.view !== false) return renderResults(id, res);
+ renderStart(id);
+}
+
+function renderStart(id){
+ const t = TESTS[id];
+ app.innerHTML = '<div class="card" style="max-width:780px"><div class="eyebrow">' + t.sub + '</div><h1 style="font-size:32px;margin:6px 0 8px">' + t.label + '</h1>' +
+  '<p style="margin:0">40 questions en anglais sur les 13 axes de l\'examen PSM I, en 30 minutes. Les questions et l\'ordre des réponses changent à chaque passage.</p>' +
+  '<fieldset style="border:0;padding:0;margin:0"><legend class="eyebrow" style="margin-top:18px">Choisissez un mode</legend><div class="modes">' +
+  '<label class="mode"><input type="radio" name="mode" id="mode-learn" value="learn" checked><span><b>Learn</b><span class="muted">Correction détaillée après chaque question : pourquoi chaque option est juste ou fausse, nuance et astuce.</span></span></label>' +
+  '<label class="mode"><input type="radio" name="mode" id="mode-exam" value="exam"><span><b>Examen</b><span class="muted">Conditions réelles : pas de correction avant la fin, envoi automatique à 30:00.</span></span></label></div></fieldset>' +
+  '<ul class="rules"><li>Une seule bonne réponse par question, même si plusieurs semblent possibles : cherchez celle que le Scrum Guide 2020 soutient.</li><li>Marquez une question pour y revenir, comme à l\'examen (bouton « Marquer »).</li><li>Raccourcis clavier : A à D pour choisir, Entrée pour valider ou passer à la suite.</li></ul>' +
+  '<div class="actions"><button class="btn" id="go" type="button">Démarrer le chronomètre</button><a class="btn ghost" href="#accueil">Retour à l\'accueil</a></div></div>';
+ document.getElementById("go").onclick = () => {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  state[id] = newAttempt(id, mode); saveAttempt(state[id]); renderQuestion(state[id]);
+ };
+}
+
+function renderQuestion(at){
+ const t = TESTS[at.id], qs = t.qs;
+ const i = at.cur, q = qs[at.order[i]], perm = at.perm[i];
+ const learn = at.mode === "learn", locked = at.locked[i], chosen = at.ans[i];
+ const answered = at.ans.filter(a => a !== null).length;
+ const rem = DURATION - elapsed(at);
+ const opts = perm.map((oi, k) => {
+  let cls = "opt";
+  if (learn && locked) { if (oi === q[3]) cls += " correct"; else if (oi === chosen) cls += " wrong"; }
+  return '<button type="button" role="radio" class="' + cls + '" data-oi="' + oi + '" aria-checked="' + (chosen === oi) + '"' + (learn && locked ? " disabled" : "") + '><span class="k">' + L[k] + '</span><span>' + esc(q[2][oi]) + '</span></button>';
+ }).join("");
+ let fb = "";
+ if (learn && locked) fb = feedbackHTML(q, perm, chosen);
+ const pal = at.order.map((_, k) => {
+  let c = [];
+  if (at.ans[k] !== null) c.push(learn && at.locked[k] ? (at.ans[k] === qs[at.order[k]][3] ? "ok" : "ko") : "ans");
+  if (at.flag[k]) c.push("fl"); if (k === i) c.push("cur");
+  return '<button type="button" class="' + c.join(" ") + '" data-go="' + k + '" aria-label="Question ' + (k + 1) + '">' + (k + 1) + '</button>';
+ }).join("");
+ const last = i === at.order.length - 1;
+ let primary;
+ if (learn && !locked) primary = '<button class="btn" id="validate" type="button"' + (chosen === null ? " disabled" : "") + '>Valider ma réponse</button>';
+ else primary = last ? '<button class="btn amber" id="finish" type="button">Terminer le test</button>' : '<button class="btn" id="next" type="button">Question suivante</button>';
+ app.innerHTML =
+  (rem <= 0 && learn ? '<div class="banner warn">Temps écoulé : en mode Learn, vous pouvez terminer, mais à l\'examen le test serait déjà envoyé.</div>' : "") +
+  '<div class="qbar"><span class="eyebrow">' + t.label + ' · mode ' + (learn ? "Learn" : "Examen") + '</span><div class="progress" aria-hidden="true"><i style="width:' + (answered / 40 * 100) + '%"></i></div><span class="muted" style="font-size:14px">' + answered + '/40 répondues</span><span class="timer' + (rem < 300 ? " low" : "") + '" id="timer" aria-label="Temps restant">' + fmt(rem) + '</span></div>' +
+  '<div class="testlayout"><div><div class="qcard"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip info">Question ' + (i + 1) + ' / 40</span>' + (learn ? '<span class="chip warn">Axe ' + q[0] + ' · ' + AXES[q[0]] + '</span>' : "") + '</div>' +
+  '<div class="qtext" lang="en">' + esc(q[1]) + '</div><div class="opts" role="radiogroup" aria-label="Réponses" lang="en">' + opts + '</div>' + fb +
+  '<div class="actions"><button class="flag" id="flag" type="button" aria-pressed="' + at.flag[i] + '">' + (at.flag[i] ? "Marquée" : "Marquer") + '</button><button class="btn ghost" id="prev" type="button"' + (i === 0 ? " disabled" : "") + '>Précédente</button><span class="spacer"></span>' + primary + '</div></div>' +
+  '<p class="kbd">A à D : choisir · Entrée : ' + (learn && !locked ? "valider" : "suivante") + '</p></div>' +
+  '<aside class="pal card"><div class="eyebrow">Questions</div><div class="grid10">' + pal + '</div><div class="legend">' +
+  (learn ? '<span style="--c:var(--ok-soft)">Juste</span><span style="--c:var(--bad-soft)">Fausse</span>' : '<span style="--c:var(--teal-soft)">Répondue</span>') + '<span style="--c:var(--amber)">Marquée</span></div>' +
+  '<div class="actions"><button class="btn amber" id="finish2" type="button" style="width:100%;justify-content:center">Terminer le test</button><button class="btn ghost" id="quit" type="button" style="width:100%;justify-content:center">Abandonner</button></div></aside></div>';
+
+ app.querySelectorAll(".opt").forEach(b => b.onclick = () => choose(at, +b.dataset.oi));
+ app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { at.cur = +b.dataset.go; saveAttempt(at); renderQuestion(at); });
+ document.getElementById("flag").onclick = () => { at.flag[i] = !at.flag[i]; saveAttempt(at); renderQuestion(at); };
+ document.getElementById("prev").onclick = () => { if (at.cur > 0) { at.cur--; saveAttempt(at); renderQuestion(at); } };
+ const v = document.getElementById("validate"); if (v) v.onclick = () => validate(at);
+ const n = document.getElementById("next"); if (n) n.onclick = () => { at.cur++; saveAttempt(at); renderQuestion(at); };
+ const f = document.getElementById("finish"); if (f) f.onclick = () => askFinish(at);
+ document.getElementById("finish2").onclick = () => askFinish(at);
+ document.getElementById("quit").onclick = () => askQuit(at);
+ startTimer(at);
+ const target = app.querySelector(".qcard");
+ if (target) (target.querySelector('.opt[aria-checked="true"]:not([disabled])') || target.querySelector(".opt:not([disabled])") || document.getElementById("next") || document.getElementById("finish"))?.focus({ preventScroll: true });
+}
+
+function feedbackHTML(q, perm, chosen){
+ const ok = chosen === q[3];
+ const items = perm.map((oi, k) => '<li class="' + (oi === q[3] ? "good" : oi === chosen ? "mine" : "") + '"><span class="k">' + L[k] + '</span><div><div class="o" lang="en">' + esc(q[2][oi]) + (oi === q[3] ? ' <span class="chip ok">Bonne réponse</span>' : oi === chosen ? ' <span class="chip bad">Votre réponse</span>' : "") + '</div><p>' + esc(q[4][oi]) + '</p></div></li>').join("");
+ return '<div class="feedback"><div class="head ' + (ok ? "ok" : "bad") + '">' + (ok ? "Bonne réponse." : "Pas tout à fait. La bonne réponse est " + L[perm.indexOf(q[3])] + ".") + '</div><div class="why"><ol>' + items + '</ol>' +
+  '<div class="tips"><div class="tip n"><b>Nuance</b>' + esc(q[5]) + '</div><div class="tip a"><b>À retenir</b><span lang="en">' + esc(q[6]) + '</span></div></div></div></div>';
+}
+
+function choose(at, oi){
+ const i = at.cur;
+ if (at.mode === "learn" && at.locked[i]) return;
+ at.ans[i] = oi; saveAttempt(at); renderQuestion(at);
+}
+function validate(at){
+ const i = at.cur; if (at.ans[i] === null) return;
+ at.locked[i] = true; saveAttempt(at); renderQuestion(at);
+ app.querySelector(".feedback")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+function startTimer(at){
+ clearInterval(timerId);
+ timerId = setInterval(() => {
+  const rem = DURATION - elapsed(at);
+  const el = document.getElementById("timer");
+  if (el) { el.textContent = fmt(rem); el.classList.toggle("low", rem < 300); }
+  if (rem <= 0 && at.mode === "exam") { clearInterval(timerId); finish(at, true); }
+  if (rem <= 0 && at.mode === "learn" && !document.querySelector(".banner")) { clearInterval(timerId); renderQuestion(at); }
+ }, 1000);
+}
+function askFinish(at){
+ const left = at.ans.filter(a => a === null).length, fl = at.flag.filter(Boolean).length;
+ const d = document.getElementById("confirm");
+ document.getElementById("cfTitle").textContent = "Terminer le test ?";
+ document.getElementById("cfText").textContent = (left ? left + " question(s) sans réponse comptent comme fausses. " : "Toutes les questions ont une réponse. ") + (fl ? fl + " question(s) marquée(s) à revoir." : "");
+ document.getElementById("cfYes").textContent = "Terminer et voir mes résultats";
+ document.getElementById("cfYes").onclick = () => { d.close(); finish(at, false); };
+ document.getElementById("cfNo").onclick = () => d.close();
+ d.showModal();
+}
+function askQuit(at){
+ const d = document.getElementById("confirm");
+ document.getElementById("cfTitle").textContent = "Abandonner ce passage ?";
+ document.getElementById("cfText").textContent = "Vos réponses de ce passage seront effacées. Votre dernier résultat enregistré, s'il existe, est conservé.";
+ document.getElementById("cfYes").textContent = "Abandonner";
+ document.getElementById("cfYes").onclick = () => { d.close(); clearInterval(timerId); delete state[at.id]; store.del("attempt-" + at.id); location.hash = "#accueil"; };
+ document.getElementById("cfNo").onclick = () => d.close();
+ d.showModal();
+}
+function finish(at, auto){
+ clearInterval(timerId);
+ const qs = TESTS[at.id].qs;
+ const byAxis = {}; Object.keys(AXES).forEach(ax => byAxis[ax] = { ok: 0, n: 0 });
+ let correct = 0;
+ const items = at.order.map((qi, k) => { const q = qs[qi]; const ok = at.ans[k] === q[3]; byAxis[q[0]].n++; if (ok) { byAxis[q[0]].ok++; correct++; } return { qi, perm: at.perm[k], ans: at.ans[k], flag: at.flag[k] }; });
+ const res = { correct, pct: Math.round(correct / qs.length * 100), byAxis, time: Math.min(DURATION, Math.round(elapsed(at))), mode: at.mode, date: new Date().toISOString(), auto, items };
+ store.set("result-" + at.id, res);
+ delete state[at.id]; store.del("attempt-" + at.id);
+ renderResults(at.id, res);
+ window.scrollTo(0, 0);
+}
+
+/* ---------- RÉSULTATS ---------- */
+function ring(p){
+ const r = 54, c = 2 * Math.PI * r, off = c * (1 - p / 100);
+ const passOff = 2 * Math.PI * (PASS / 100);
+ const px = 66 + r * Math.sin(passOff), py = 66 - r * Math.cos(passOff);
+ return '<svg class="ring" viewBox="0 0 132 132" role="img" aria-label="Score ' + p + ' %"><circle cx="66" cy="66" r="' + r + '" fill="none" stroke="var(--teal-soft)" stroke-width="12"/>' +
+  '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="' + color(p) + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 66 66)"/>' +
+  '<circle cx="' + px + '" cy="' + py + '" r="4" fill="var(--ink)"/>' +
+  '<text x="66" y="70" text-anchor="middle" font-family="Source Serif 4, Georgia, serif" font-size="30" font-weight="700" fill="var(--ink)">' + p + '%</text><text x="66" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">seuil 85 %</text></svg>';
+}
+let filter = "all";
+function renderResults(id, res){
+ const t = TESTS[id], qs = t.qs;
+ const other = id === "test-final" ? store.get("result-test-initial") : null;
+ const pass = res.pct >= PASS;
+ const axRows = Object.keys(AXES).map(ax => { const a = res.byAxis[ax], p = Math.round(a.ok / a.n * 100), lv = level(p);
+  return '<tr><td>' + ax + '. ' + AXES[ax] + '</td><td>' + a.ok + '/' + a.n + '</td><td style="width:30%"><div class="bar"><i style="width:' + p + '%;background:' + color(p) + '"></i></div></td><td><span class="chip ' + lv[1] + '">' + lv[0] + '</span></td></tr>'; }).join("");
+ const wrong = res.items.filter(it => it.ans !== qs[it.qi][3]).length, flagged = res.items.filter(it => it.flag).length;
+ app.innerHTML =
+  '<div class="card"><div class="score">' + ring(res.pct) + '<div><div class="eyebrow">' + t.label + ' · mode ' + (res.mode === "learn" ? "Learn" : "Examen") + '</div><h2>' + res.correct + ' bonnes réponses sur 40</h2>' +
+  '<p style="margin:6px 0"><span class="chip ' + (pass ? "ok" : "bad") + '">' + (pass ? "Seuil de 85 % atteint" : "Sous le seuil de 85 %") + '</span> <span class="muted">Temps : ' + fmt(res.time) + ' sur 30:00' + (res.auto ? " (envoi automatique)" : "") + '</span></p>' +
+  '<div class="actions" style="margin-top:8px"><button class="btn" id="again" type="button">Repasser ce test</button><a class="btn ghost" href="#accueil">Voir mon bilan</a>' + (id === "test-initial" ? '<a class="btn ghost" href="#test-final">Aller au test final</a>' : "") + '</div></div></div></div>' +
+  '<section><div class="grid g2"><div class="card"><h2 class="sec" style="font-size:20px">Résultat par axe</h2><div class="tablebox"><table class="t"><thead><tr><th>Axe</th><th>Score</th><th>Niveau</th><th></th></tr></thead><tbody>' + axRows + '</tbody></table></div></div>' +
+  '<div class="card"><h2 class="sec" style="font-size:20px">Recommandations</h2>' + recoHTML(res, other) + '</div></div></section>' +
+  '<section><h2 class="sec">Corrigé détaillé</h2><div class="filters" role="group" aria-label="Filtrer le corrigé">' +
+  '<button type="button" data-f="all">Toutes (40)</button><button type="button" data-f="wrong">Mes erreurs (' + wrong + ')</button><button type="button" data-f="flag">Marquées (' + flagged + ')</button></div><div class="review" id="review"></div></section>';
+ const draw = () => {
+  app.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
+  const list = res.items.map((it, k) => ({ it, k })).filter(({ it }) => filter === "all" || (filter === "wrong" && it.ans !== qs[it.qi][3]) || (filter === "flag" && it.flag));
+  document.getElementById("review").innerHTML = list.length ? list.map(({ it, k }) => {
+   const q = qs[it.qi];
+   const opts = it.perm.map((oi, j) => '<div class="opt' + (oi === q[3] ? " correct" : oi === it.ans ? " wrong" : "") + '" style="cursor:default"><span class="k">' + L[j] + '</span><span lang="en">' + esc(q[2][oi]) + '</span></div>').join("");
+   return '<div class="qcard"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip info">Question ' + (k + 1) + '</span><span class="chip warn">Axe ' + q[0] + ' · ' + AXES[q[0]] + '</span>' + (it.ans === null ? '<span class="chip bad">Sans réponse</span>' : it.ans === q[3] ? '<span class="chip ok">Juste</span>' : '<span class="chip bad">Fausse</span>') + (it.flag ? '<span class="chip warn">Marquée</span>' : "") + '</div>' +
+    '<div class="qtext" lang="en">' + esc(q[1]) + '</div><div class="opts">' + opts + '</div>' + feedbackHTML(q, it.perm, it.ans) + '</div>';
+  }).join("") : '<p class="muted">Aucune question dans ce filtre.</p>';
+ };
+ app.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+ draw();
+ document.getElementById("again").onclick = () => { renderStart(id); };
+}
+
+/* clavier */
+document.addEventListener("keydown", e => {
+ if (document.getElementById("confirm").open || e.target.closest("input,textarea")) return;
+ const id = (location.hash || "").slice(1); const at = state[id]; if (!at) return;
+ const k = e.key.toUpperCase();
+ if ("ABCD".includes(k) && k.length === 1) { const b = app.querySelectorAll(".opts .opt")[L.indexOf(k)]; if (b && !b.disabled) { e.preventDefault(); b.click(); } }
+ else if (e.key === "Enter") { const b = document.getElementById("validate") || document.getElementById("next"); if (b && !b.disabled && !e.target.closest("button")) { e.preventDefault(); b.click(); } }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) return; Object.values(state).forEach(at => { at.elapsed = elapsed(at); at.start = Date.now(); saveAttempt(at); }); });
+route();
+</script>
+</body>
+</html>
