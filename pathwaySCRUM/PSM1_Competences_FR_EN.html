@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSM I · Parcours Scrum Master FR/EN · Concepts, pièges et quiz</title>
+<style>
+:root{--navy:#14213D;--teal:#0E7C86;--coral:#D1495B;--sand:#F4A261;--ink:#1B1F24;--mut:#5C6670;--bg:#F6F9FA;--card:#FFFFFF;--tint:#E8F1F2;--green:#3D8B37;--blue:#2F5D8A;--amber:#C46A12}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Calibri,Carlito,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px}
+header{background:var(--navy);color:#fff;padding:36px 24px 28px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header .kick{color:var(--sand);font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase}
+header h1{font-family:Cambria,Georgia,serif;font-size:34px;margin:8px 0 10px;line-height:1.15}
+header p{color:#CFE3E6;margin:0 0 6px;max-width:780px}
+header a{color:var(--sand)}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dde7e9}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav button{border:0;background:var(--tint);color:var(--navy);padding:9px 14px;border-radius:20px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--teal);color:#fff}
+main{padding:26px 0 60px}
+h2{font-family:Cambria,Georgia,serif;color:var(--navy);font-size:28px;margin:0 0 6px}
+h3{color:var(--navy);margin:0 0 6px;font-size:19px}
+.sub{color:var(--mut);margin:0 0 18px}
+.k{color:var(--teal);font-weight:700}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:2px 9px;border-radius:10px;margin-bottom:4px}
+.c-ex{background:var(--navy)}.c-nu{background:var(--blue)}.c-tr{background:var(--coral)}.c-en{background:var(--coral)}.c-ok{background:var(--green)}
+.box{border-radius:10px;padding:12px 14px;margin:10px 0}
+.b-ex{background:#EEF1F7}.b-nu{background:#E6F0F8}.b-tr{background:#FBE9EB}.b-en{background:var(--navy);color:#fff}
+.b-en .q{font-style:italic}.b-en .fr{color:#CFE3E6;font-size:14px;margin-top:4px}
+.intro{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,33,61,.08);margin-bottom:18px}
+.weight{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;margin-left:8px;vertical-align:middle}
+.w3{background:#FBE9EB;color:var(--coral)}.w2{background:#FFF1E0;color:var(--amber)}.w1{background:#E7F3E6;color:var(--green)}
+.topic{background:var(--card);border-radius:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,33,61,.08);overflow:hidden}
+.topic summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.topic summary::-webkit-details-marker{display:none}
+.topic summary .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.topic summary .t{font-weight:700;color:var(--navy);font-size:17px}
+.topic summary .tf{color:var(--mut);font-size:14px}
+.topic summary .arr{margin-left:auto;color:var(--teal);font-size:20px;transition:transform .2s}
+.topic[open] summary .arr{transform:rotate(90deg)}
+.topic .body{padding:0 18px 14px}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.terms span{background:var(--tint);color:var(--teal);font-weight:700;font-size:13px;padding:3px 9px;border-radius:8px}
+.synth{background:var(--navy);color:#fff;border-radius:12px;padding:18px 20px;margin:22px 0}
+.synth h3{color:var(--sand)}
+.synth li{margin-bottom:8px}.synth .fr{color:#CFE3E6;font-size:14px;display:block}
+.quizhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:28px 0 8px}
+.score{background:var(--tint);color:var(--navy);font-weight:700;padding:6px 14px;border-radius:20px}
+.btn{border:0;background:var(--teal);color:#fff;font-weight:700;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:default}
+.qcard{background:var(--card);border-radius:12px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,33,61,.08)}
+.qcard .qn{font-size:12px;font-weight:700;color:var(--coral);letter-spacing:.05em;text-transform:uppercase}
+.qcard .qt{font-weight:600;color:var(--navy);margin:4px 0 10px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid #d5e3e5;background:#fff;border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;font-size:15px;color:var(--ink)}
+.opt:hover{border-color:var(--teal)}
+.opt.sel{border-color:var(--teal);background:var(--tint)}
+.opt.good{border-color:var(--green);background:#E7F3E6}
+.opt.bad{border-color:var(--coral);background:#FBE9EB}
+.opt:disabled{cursor:default}
+.fb{display:none;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:15px}
+.fb.show{display:block}.fb.ok{background:#E7F3E6}.fb.ko{background:#FBE9EB}
+.fb b{display:block;margin-bottom:2px}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}header h1{font-size:27px}}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kick">Formation SCRUM · Professional Scrum Master I</div>
+  <h1>Parcours Scrum Master : comprendre en français, réussir en anglais</h1>
+  <p>Les 5 domaines de compétences et leurs 20 thèmes du parcours Scrum Master de Scrum.org, expliqués en français. Pour chaque thème : les termes anglais exacts, ce qui tombe à l'examen, les nuances et les pièges. Chaque chapitre se termine par une synthèse en anglais et un quiz de 15 questions en mode apprentissage.</p>
+  <p class="small">Sources : <a href="https://www.scrum.org/pathway/scrum-master/" target="_blank" rel="noopener">Scrum.org · Scrum Master Learning Path</a> · The Scrum Guide 2020 · Kanban Guide for Scrum Teams · Evidence-Based Management Guide · Nexus Guide.</p>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="app"></div></main>
+<footer>PSM I · Parcours Scrum Master FR/EN · SANOGO Souleymane, Consultant Formateur &amp; Expert SI · Citations du Scrum Guide 2020 sous licence CC BY-SA 4.0</footer>
+
+<script>
+const CH = [
+{
+ id:"c1", title:"Understanding and Applying Scrum", fr:"Comprendre et appliquer Scrum", weight:3,
+ intro:"Le cœur de l'examen PSM I. La grande majorité des 80 questions porte sur ces 8 thèmes et se répond avec le Scrum Guide 2020, mot pour mot.",
+ topics:[
+  {t:"Empiricism",f:"L'empirisme",w:3,
+   d:"Scrum repose sur l'empirisme : la connaissance vient de l'expérience, et l'on décide à partir de ce qui est observé, pas de ce qui était prévu. Il s'appuie aussi sur la pensée Lean (réduire le gaspillage, se concentrer sur l'essentiel). Trois piliers : la transparence rend l'inspection possible, l'inspection rend l'adaptation possible.",
+   k:["empiricism","lean thinking","transparency","inspection","adaptation","complex problems","iterative, incremental"],
+   en:["Transparency enables inspection. Inspection without transparency is misleading and wasteful.","La transparence permet l'inspection ; sans elle, l'inspection est trompeuse et inutile."],
+   ex:"Environ 7 questions. On teste les 3 piliers, leur enchaînement, et le lien avec les événements (les 5 événements donnent la cadence d'inspection).",
+   nu:"L'empirisme n'est pas l'absence de plan : on planifie sans cesse, mais à horizon court et on réajuste. Scrum est fait pour le travail complexe, où l'on en sait plus en faisant qu'en prévoyant.",
+   tr:"« Transparency » est un pilier, pas une valeur. Et l'adaptation se fait « as soon as possible », pas seulement en Retrospective."},
+  {t:"Scrum Values",f:"Les valeurs Scrum",w:2,
+   d:"Cinq valeurs : Commitment (engagement), Focus (concentration), Openness (ouverture), Respect et Courage. Quand elles sont vécues par l'équipe et ceux avec qui elle travaille, les piliers de l'empirisme prennent vie et la confiance se construit.",
+   k:["Commitment","Focus","Openness","Respect","Courage","trust"],
+   en:["The Scrum Team members have the courage to do the right thing, to work on tough problems.","Les membres de la Scrum Team ont le courage de bien faire et de s'attaquer aux problèmes difficiles."],
+   ex:"Environ 5 questions, souvent sous forme de mise en situation : « quelle valeur manque ? ».",
+   nu:"Les valeurs guident le travail, les actions et le comportement. Le Scrum Master ne « sanctionne » pas un manque de valeurs : il coache.",
+   tr:"Ne confondez pas les 5 valeurs Scrum avec les 4 valeurs du Manifeste Agile (individuals and interactions…)."},
+  {t:"Scrum Team",f:"La Scrum Team et ses responsabilités",w:3,
+   d:"Un Scrum Master, un Product Owner et des Developers, sans sous-équipe ni hiérarchie, typiquement 10 personnes ou moins. L'équipe est pluridisciplinaire (cross-functional) et autogérée (self-managing). Le guide parle de responsabilités (accountabilities), pas de rôles.",
+   k:["accountabilities","Developers","Product Owner","Scrum Master","cross-functional","self-managing","no sub-teams or hierarchies"],
+   en:["The entire Scrum Team is accountable for creating a valuable, useful Increment every Sprint.","Toute la Scrum Team répond de la création d'un Incrément utile et de valeur à chaque Sprint."],
+   ex:"Environ 10 questions : qui décide quoi (PO = ordre du backlog et valeur ; Developers = comment, Sprint Backlog, sizing ; SM = établir Scrum, efficacité de l'équipe).",
+   nu:"Le PO ou le SM qui travaille sur des éléments du Sprint Backlog participe au Daily Scrum « as Developers ». Le PO peut déléguer le travail sur le backlog mais reste accountable.",
+   tr:"Pas de « testeur », d'« architecte » ou de « chef de projet » dans la Scrum Team : ce sont tous des Developers. Le PO est une personne, pas un comité."},
+  {t:"Scrum Events",f:"Les événements",w:3,
+   d:"Le Sprint (1 mois maximum, durée fixe) contient tous les autres événements : Sprint Planning (8 h max), Daily Scrum (15 min), Sprint Review (4 h max) et Sprint Retrospective (3 h max). Chaque événement est une occasion formelle d'inspecter et d'adapter.",
+   k:["Sprint","Sprint Planning","Daily Scrum","Sprint Review","Sprint Retrospective","timebox","container"],
+   en:["The Sprint is a container for all other events.","Le Sprint est le conteneur de tous les autres événements."],
+   ex:"Le thème le plus fréquent (environ 12 questions) : durées, participants, but de chaque événement, annulation du Sprint.",
+   nu:"Les durées sont des maximums pour un Sprint d'un mois ; pour des Sprints plus courts, l'événement est « usually shorter ». Le Daily reste à 15 minutes quelle que soit la durée du Sprint.",
+   tr:"Le refinement n'est pas un événement. Sprint 0 et Hardening Sprint n'existent pas. Seul le PO peut annuler un Sprint, si le Sprint Goal devient obsolète."},
+  {t:"Scrum Artifacts",f:"Les artefacts",w:3,
+   d:"Trois artefacts représentent du travail ou de la valeur : Product Backlog, Sprint Backlog, Increment. Chacun porte un engagement (commitment) : Product Goal, Sprint Goal, Definition of Done.",
+   k:["Product Backlog","Sprint Backlog","Increment","commitment","Product Goal","Sprint Goal","Definition of Done"],
+   en:["The Sprint Backlog is a plan by and for the Developers.","Le Sprint Backlog est un plan conçu par et pour les Developers."],
+   ex:"Environ 8 questions : associer chaque artefact à son engagement, savoir qui le possède et qui peut le modifier.",
+   nu:"Le Product Backlog est « emergent » et « ordered ». Le Sprint Backlog évolue pendant tout le Sprint. Plusieurs Incréments peuvent être créés dans un même Sprint.",
+   tr:"« Definition of Ready » n'existe pas dans le guide (on parle de PBI « ready for selection »). Le PO ne modifie pas le Sprint Backlog : ce sont les Developers."},
+  {t:"Sprint Goal",f:"L'objectif de Sprint",w:3,
+   d:"L'unique objectif du Sprint, défini par toute la Scrum Team pendant le Sprint Planning (le PO propose comment augmenter la valeur). C'est un engagement des Developers, qui laisse de la flexibilité sur le travail exact pour l'atteindre.",
+   k:["single objective","coherence and focus","commitment by the Developers","finalized prior to the end of Sprint Planning"],
+   en:["No changes are made that would endanger the Sprint Goal.","Aucun changement qui mettrait en danger le Sprint Goal n'est fait."],
+   ex:"Questions sur sa création (qui ? quand ?), sa stabilité pendant le Sprint et la renégociation du périmètre.",
+   nu:"Si le travail diffère de ce qui était prévu, les Developers renégocient le périmètre du Sprint Backlog avec le PO, sans affecter le Sprint Goal.",
+   tr:"Le Sprint Goal ne se modifie pas en cours de Sprint. S'il devient obsolète, le PO peut annuler le Sprint."},
+  {t:"Done",f:"La Definition of Done",w:3,
+   d:"Description formelle de l'état de l'Incrément quand il atteint le niveau de qualité exigé. Dès qu'un élément la respecte, un Incrément naît. Un élément qui ne la respecte pas ne peut être ni livré ni présenté en Sprint Review : il retourne au Product Backlog.",
+   k:["Definition of Done","quality measures","usable","undone work","as a minimum"],
+   en:["Work cannot be considered part of an Increment unless it meets the Definition of Done.","Un travail ne fait partie de l'Incrément que s'il respecte la Definition of Done."],
+   ex:"Environ 6 questions : qui la crée, multi-équipes, travail non terminé, renforcement en Retrospective.",
+   nu:"Si la DoD fait partie des standards de l'organisation, toutes les équipes la suivent au minimum. Sinon, la Scrum Team la crée. Plusieurs équipes sur un même produit définissent et respectent une DoD commune.",
+   tr:"« Done » est binaire : 90 % terminé = pas Done. La qualité ne baisse jamais pour tenir une date."},
+  {t:"Scaling Scrum",f:"Scrum à l'échelle",w:1,
+   d:"Le Scrum Guide : si une équipe devient trop grande, elle se réorganise en plusieurs Scrum Teams sur le même produit, avec le même Product Goal, le même Product Backlog et le même Product Owner. Nexus (Scrum.org) cadre 3 à 9 Scrum Teams avec une Nexus Integration Team, un Integrated Increment et des événements Nexus.",
+   k:["multiple cohesive Scrum Teams","same Product Backlog","Nexus","Nexus Integration Team","Integrated Increment","dependencies"],
+   en:["They should share the same Product Goal, Product Backlog, and Product Owner.","Elles partagent le même Product Goal, Product Backlog et Product Owner."],
+   ex:"Au PSM I, quelques questions portent sur les règles du guide (un backlog, un PO, une DoD commune). Nexus est surtout approfondi au niveau SPS / PSM II.",
+   nu:"En Nexus, la Nexus Sprint Review remplace les Sprint Reviews individuelles des équipes, et le refinement entre équipes (Cross-Team Refinement) devient un événement.",
+   tr:"Chaque équipe n'a pas son propre Product Backlog ni son propre PO quand elles travaillent sur un même produit."}
+ ],
+ synth:[
+  ["Scrum is a lightweight framework founded on empiricism and lean thinking.","Scrum est un cadre léger fondé sur l'empirisme et la pensée Lean."],
+  ["Transparency enables inspection; inspection enables adaptation.","La transparence permet l'inspection ; l'inspection permet l'adaptation."],
+  ["One Scrum Master, one Product Owner, Developers; no sub-teams or hierarchies.","Un SM, un PO, des Developers ; ni sous-équipe ni hiérarchie."],
+  ["The Sprint is a container for all other events; one month or less.","Le Sprint contient tous les événements ; un mois maximum."],
+  ["Each artifact has a commitment: Product Goal, Sprint Goal, Definition of Done.","Chaque artefact a son engagement."],
+  ["Only the Product Owner can cancel a Sprint, if the Sprint Goal becomes obsolete.","Seul le PO peut annuler un Sprint."],
+  ["Undone work returns to the Product Backlog; quality does not decrease.","Le travail non terminé retourne au backlog ; la qualité ne baisse pas."],
+  ["Multiple teams on one product share one Product Backlog, Product Owner, Product Goal and Definition of Done.","Plusieurs équipes, un produit : un backlog, un PO, un Product Goal, une DoD."]
+ ],
+ quiz:[
+  {q:"Scrum is founded on:",o:["Empiricism and lean thinking","Predictive planning and detailed specifications","Extreme Programming and Kanban","Six Sigma and process control"],a:[0],e:"« Scrum is founded on empiricism and lean thinking. » Phrase à connaître par cœur."},
+  {q:"Which are the three pillars of empiricism? (Choose three)",o:["Transparency","Commitment","Inspection","Adaptation","Focus"],a:[0,2,3],e:"Transparence, inspection, adaptation. Commitment et Focus sont des valeurs Scrum, pas des piliers."},
+  {q:"Which of the following is NOT a Scrum Value?",o:["Courage","Openness","Transparency","Focus"],a:[2],e:"Transparency est un pilier de l'empirisme. Les 5 valeurs : Commitment, Focus, Openness, Respect, Courage."},
+  {q:"During the Daily Scrum, a Developer hides that an item is blocked to avoid looking bad. Which values most need strengthening?",o:["Openness and Courage","Focus and Commitment","Respect and Focus","None, this is a private matter"],a:[0],e:"Être ouvert sur le travail et les difficultés demande du courage. Le SM coache l'équipe sur ces valeurs."},
+  {q:"What is the typical size of a Scrum Team according to the Scrum Guide?",o:["3 to 9 Developers plus PO and SM","10 or fewer people","Exactly 7 people","No guidance is given"],a:[1],e:"« typically 10 or fewer people ». Le « 3 à 9 Developers » vient du guide 2017."},
+  {q:"Who decides how to turn Product Backlog items into Increments of value?",o:["The Scrum Master","The Product Owner","The Developers","The Scrum Master and the Product Owner together"],a:[2],e:"« No one else tells them how to turn Product Backlog items into Increments of value. »"},
+  {q:"What is the maximum timebox for Sprint Planning in a one-month Sprint?",o:["2 hours","4 hours","8 hours","1 day per week of Sprint"],a:[2],e:"8 heures maximum pour un Sprint d'un mois ; généralement plus court pour des Sprints plus courts."},
+  {q:"What is the timebox of the Daily Scrum in a two-week Sprint?",o:["7.5 minutes","15 minutes","30 minutes","It depends on team size"],a:[1],e:"Le Daily Scrum dure 15 minutes, quelle que soit la durée du Sprint."},
+  {q:"Which event concludes the Sprint?",o:["Sprint Review","Sprint Retrospective","Release planning","Backlog refinement"],a:[1],e:"« The Sprint Retrospective concludes the Sprint. » La Review est l'avant-dernier événement."},
+  {q:"Which commitment is associated with the Sprint Backlog?",o:["Product Goal","Definition of Done","Sprint Goal","Velocity"],a:[2],e:"Product Backlog → Product Goal ; Sprint Backlog → Sprint Goal ; Increment → Definition of Done."},
+  {q:"True or False: the Developers may change the Sprint Goal mid-Sprint if the work turns out harder than expected.",o:["True","False"],a:[1],e:"Le Sprint Goal est stable. Les Developers renégocient le périmètre du Sprint Backlog avec le PO sans affecter le Sprint Goal."},
+  {q:"Who creates the Sprint Goal?",o:["The Product Owner alone","The Developers alone","The whole Scrum Team","The stakeholders"],a:[2],e:"Le PO propose comment augmenter la valeur ; « the whole Scrum Team then collaborates to define a Sprint Goal »."},
+  {q:"At the end of the Sprint, a Product Backlog item does not meet the Definition of Done. What happens to it?",o:["It is shown at the Sprint Review as partially done","It returns to the Product Backlog for future consideration","The Sprint is extended until it is done","It is released with a known-issues note"],a:[1],e:"Un élément non Done ne peut être ni livré ni présenté : il retourne au Product Backlog."},
+  {q:"Three Scrum Teams work on the same product. What must they share? (Choose all that apply)",o:["One Product Backlog","One Product Owner","One Definition of Done","One Sprint Backlog"],a:[0,1,2],e:"Même Product Goal, Product Backlog, PO et DoD commune. Chaque équipe a son propre Sprint Backlog."},
+  {q:"In the Nexus framework, which event replaces the individual Scrum Teams' Sprint Reviews?",o:["Nexus Daily Scrum","Nexus Sprint Review","Nexus Sprint Planning","Nexus Sprint Retrospective"],a:[1],e:"La Nexus Sprint Review porte sur l'Integrated Increment et remplace les Reviews individuelles."}
+ ]
+},
+{
+ id:"c2", title:"Developing People and Teams", fr:"Développer les personnes et les équipes", weight:2,
+ intro:"La posture du Scrum Master. Au PSM I, ces thèmes apparaissent dans les questions « Facilitation », « Coaching » et « Self-Managing Teams » (environ 14 questions au total). Ils dépassent parfois le guide : Scrum.org s'appuie sur ses « stances » du Scrum Master.",
+ topics:[
+  {t:"Facilitation",f:"La facilitation",w:2,
+   d:"Faciliter, c'est aider un groupe à atteindre un objectif convenu, en rendant l'échange efficace, sans décider à sa place du contenu. Le SM veille à ce que les événements aient lieu et soient positifs, productifs et dans leur timebox ; il facilite la collaboration avec les parties prenantes « as requested or needed ».",
+   k:["facilitate","as requested or needed","positive, productive, kept within the timebox","neutral","working session"],
+   en:["Facilitating stakeholder collaboration as requested or needed.","Faciliter la collaboration avec les parties prenantes, à la demande ou au besoin."],
+   ex:"Environ 4 questions. Typique : « le Daily dure 40 minutes, que fait le SM ? » ou « la Review tourne à la démo, que faire ? ».",
+   nu:"Le SM n'est pas l'animateur obligatoire de chaque réunion. Le Daily Scrum est l'événement des Developers : le SM s'assure qu'il ait lieu, il ne le dirige pas.",
+   tr:"« The Scrum Master must attend and run the Daily Scrum » : faux. Faciliter ne veut pas dire décider."},
+  {t:"Leadership Styles",f:"Les styles de leadership",w:2,
+   d:"Le Scrum Guide 2020 décrit les Scrum Masters comme de vrais leaders au service de la Scrum Team et de l'organisation. Leur leadership vise à rendre l'équipe autonome : ils enseignent quand l'équipe débute, coachent quand elle progresse, et s'effacent à mesure qu'elle mûrit.",
+   k:["true leaders who serve","servant leadership","self-management","enable","team maturity"],
+   en:["Scrum Masters are true leaders who serve the Scrum Team and the larger organization.","Les Scrum Masters sont de vrais leaders au service de la Scrum Team et de l'organisation."],
+   ex:"Questions de mise en situation : la bonne réponse renforce l'autogestion plutôt que le contrôle.",
+   nu:"Le guide 2017 parlait de « servant-leader » ; le guide 2020 dit « true leaders who serve ». Le style s'adapte à la maturité de l'équipe (enseigner une équipe novice, coacher une équipe plus avancée).",
+   tr:"Le SM n'est pas le manager des Developers : il ne distribue pas les tâches et n'évalue pas les performances individuelles."},
+  {t:"Coaching and Mentoring",f:"Coaching et mentorat",w:2,
+   d:"Coacher, c'est aider une personne ou une équipe à trouver ses propres réponses, par des questions ouvertes et l'écoute. Mentorer, c'est partager son expérience. Enseigner, c'est transmettre une connaissance (par exemple les règles de Scrum). Scrum.org décrit les postures (stances) préférées du SM : teacher, mentor, coach, facilitator, impediment remover, change agent.",
+   k:["coaching","mentoring","teaching","stances","powerful questions","psychological safety","trust"],
+   en:["Coaching the team members in self-management and cross-functionality.","Coacher les membres de l'équipe sur l'autogestion et la pluridisciplinarité."],
+   ex:"Environ 5 questions « Coaching ». Choisir la posture adaptée : un conflit entre Developers → les laisser résoudre, puis coacher ou faciliter si besoin.",
+   nu:"Les postures « mal comprises » selon Scrum.org : scribe, secrétaire, « Scrum police », chef d'équipe, gestionnaire administratif, président de séance. Elles ne sont pas dans le guide, mais servent à éliminer de mauvaises réponses.",
+   tr:"Coacher n'est pas donner la solution. Si une réponse dit « the Scrum Master decides », c'est presque toujours la mauvaise."}
+ ],
+ synth:[
+  ["Scrum Masters are true leaders who serve the Scrum Team and the larger organization.","Les SM sont de vrais leaders au service des autres."],
+  ["Facilitation helps people reach agreed outcomes without deciding the content for them.","Faciliter, c'est aider sans décider à la place."],
+  ["The Daily Scrum belongs to the Developers; the Scrum Master ensures it takes place.","Le Daily appartient aux Developers ; le SM veille à ce qu'il ait lieu."],
+  ["Teach new teams, coach growing teams, step back as teams mature.","Enseigner, coacher, puis s'effacer."],
+  ["Coaching uses open questions so the team finds its own answers.","Le coaching aide l'équipe à trouver ses réponses."],
+  ["Self-management means the team decides who does what, when, and how.","L'autogestion : qui, quoi, quand, comment."],
+  ["Psychological safety lets people raise problems early, which feeds transparency.","La sécurité psychologique nourrit la transparence."]
+ ],
+ quiz:[
+  {q:"What is the main purpose of facilitation by a Scrum Master?",o:["To make decisions faster on behalf of the team","To help people reach agreed objectives effectively","To report meeting outcomes to management","To make sure everyone follows the agenda set by the Scrum Master"],a:[1],e:"Faciliter = aider le groupe à atteindre un objectif convenu, sans décider du contenu."},
+  {q:"True or False: the Scrum Master must facilitate the Daily Scrum.",o:["True","False"],a:[1],e:"Le Daily Scrum est un événement pour les Developers. Le SM veille à ce qu'il ait lieu et enseigne à le garder dans les 15 minutes."},
+  {q:"Two Developers strongly disagree about a technical approach. What should the Scrum Master do first?",o:["Decide which approach is best","Escalate to their line manager","Allow the Developers to resolve it themselves","Ask the Product Owner to decide"],a:[2],e:"L'équipe est autogérée. Le SM n'intervient comme facilitateur ou coach que si elle n'y arrive pas."},
+  {q:"How does the Scrum Guide describe Scrum Masters?",o:["Project managers for the Scrum Team","True leaders who serve the Scrum Team and the larger organization","Administrators of the Scrum tools","Technical leads of the Developers"],a:[1],e:"Citation exacte du guide 2020."},
+  {q:"A brand-new team does not know Scrum at all. Which stance is usually most helpful at first?",o:["Teaching","Silent observation","Directing every task","Waiting for the team to ask"],a:[0],e:"Une équipe novice a d'abord besoin d'apprendre les règles : la posture d'enseignant. Le coaching vient ensuite."},
+  {q:"Which best describes coaching?",o:["Telling someone the right answer","Sharing your own experience as a model","Helping someone find their own answers through questions","Evaluating someone's performance"],a:[2],e:"Coacher = questions ouvertes et écoute. Partager son expérience, c'est du mentorat."},
+  {q:"Which of these is NOT a preferred Scrum Master stance described by Scrum.org?",o:["Coach","Teacher","Scribe","Facilitator"],a:[2],e:"Scribe, secrétaire ou « Scrum police » sont des postures mal comprises du SM."},
+  {q:"The Developers keep asking the Scrum Master to make technical decisions. What best supports self-management?",o:["Make the decisions to save time","Coach the Developers to make the decisions themselves","Ask the Product Owner to decide","Bring in an architect to decide"],a:[1],e:"Le SM aide l'équipe à devenir autonome au lieu de décider à sa place."},
+  {q:"Psychological safety in a team primarily means:",o:["Nobody ever disagrees","Team members feel safe to take interpersonal risks, such as raising problems","Managers protect the team from all stakeholders","Every decision requires a unanimous vote"],a:[1],e:"La sécurité psychologique permet de signaler tôt les problèmes, ce qui renforce la transparence."},
+  {q:"Which is a way the Scrum Master serves the organization according to the Scrum Guide?",o:["Approving the team's Sprint Backlog","Leading, training, and coaching the organization in its Scrum adoption","Writing user stories for the Product Owner","Assigning Developers to teams"],a:[1],e:"Le guide liste aussi : planifier et conseiller les mises en œuvre, aider à comprendre l'empirisme, lever les barrières."},
+  {q:"A manager asks the Scrum Master for a weekly report rating each Developer. What is the best response?",o:["Produce the report to keep management informed","Help the manager understand empiricism and look at the Increment and outcomes instead","Ask the Developers to rate each other","Refuse and stop talking to the manager"],a:[1],e:"Le SM aide l'organisation à comprendre l'approche empirique. La transparence passe par l'Incrément, pas par la surveillance individuelle."},
+  {q:"Who decides which improvements to make after the Sprint Retrospective?",o:["The Scrum Master","The Scrum Team","The Product Owner","Management"],a:[1],e:"La Scrum Team identifie les changements les plus utiles. Le SM facilite, il n'impose pas."},
+  {q:"The Sprint Review has turned into a one-way demo. What should the Scrum Master encourage?",o:["Shorter slides","A working session where stakeholders collaborate on what to do next","Skipping the Review when there is little to show","Letting only the Product Owner speak"],a:[1],e:"« The Sprint Review is a working session and the Scrum Team should avoid limiting it to a presentation. »"},
+  {q:"Which leadership approach fits Scrum best?",o:["Command and control","Leadership that serves and enables self-management","Leadership by the most senior Developer","No leadership at all"],a:[1],e:"Le leadership au service des autres et de l'autogestion."},
+  {q:"Which are ways the Scrum Master serves the Scrum Team? (Choose two)",o:["Coaching in self-management and cross-functionality","Causing the removal of impediments","Assigning tasks to Developers","Approving changes to the Sprint Backlog"],a:[0,1],e:"Le SM ne distribue pas les tâches et n'approuve pas le Sprint Backlog, qui appartient aux Developers."}
+ ]
+},
+{
+ id:"c3", title:"Managing Products with Agility", fr:"Gérer les produits avec agilité", weight:2,
+ intro:"Le versant « produit » vu par le Scrum Master. Au PSM I, cela recouvre les thèmes Forecasting & Release Planning, Product Value, Product Backlog Management et Stakeholders (environ 18 questions). La vision produit n'est pas dans le guide : elle est approfondie au PSPO.",
+ topics:[
+  {t:"Forecasting and Release Planning",f:"Prévision et planification des livraisons",w:2,
+   d:"Dans un environnement complexe, on prévoit à partir de ce qui s'est déjà passé : burn-downs, burn-ups ou flux cumulés sont utiles mais ne remplacent pas l'empirisme. Un Incrément peut être livré à tout moment s'il respecte la DoD, y compris avant la fin du Sprint.",
+   k:["forecast","burn-down","burn-up","cumulative flow","empirical product planning","release","only what has already happened"],
+   en:["Only what has already happened may be used for forward-looking decision making.","Seul ce qui s'est déjà passé peut guider les décisions tournées vers l'avenir."],
+   ex:"Environ 5 questions : prévision empirique, sélection du Sprint comme prévision (forecast) et non promesse, livraison avant la fin du Sprint.",
+   nu:"Scrum.org évoque aussi des prévisions probabilistes (par exemple Monte Carlo à partir du débit observé). Elles ne sont pas dans le Scrum Guide.",
+   tr:"« The Sprint Review is the release gate » : faux. « The Sprint Review should never be considered a gate to releasing value. »"},
+  {t:"Product Vision",f:"La vision produit",w:1,
+   d:"La vision explique pourquoi le produit existe et quel changement il doit apporter. Le Product Goal est un état futur concret du produit, une étape vers cette vision. Le PO développe et communique explicitement le Product Goal.",
+   k:["product vision","Product Goal","future state of the product","long-term objective","purpose"],
+   en:["The Product Goal describes a future state of the product which can serve as a target for the Scrum Team to plan against.","Le Product Goal décrit un état futur du produit, cible de planification pour l'équipe."],
+   ex:"Peu de questions directes au PSM I. Retenez surtout le Product Goal : dans le Product Backlog, un seul à la fois, atteint ou abandonné avant le suivant.",
+   nu:"Le mot « vision » n'apparaît pas dans le Scrum Guide 2020. Le lien vision → Product Goal vient des ressources Scrum.org.",
+   tr:"Ne confondez pas le Product Goal (long terme, produit) et le Sprint Goal (un seul Sprint)."},
+  {t:"Product Value",f:"La valeur du produit",w:2,
+   d:"Le PO répond de la maximisation de la valeur du produit. La valeur se juge sur les résultats obtenus (outcomes : effet pour les clients et l'organisation), pas sur la quantité produite (output). Elle s'inspecte dans l'Incrément utilisable et avec les parties prenantes en Sprint Review.",
+   k:["maximizing the value","outcome","output","usable Increment","stakeholders","Evidence-Based Management"],
+   en:["The Product Owner is accountable for maximizing the value of the product resulting from the work of the Scrum Team.","Le PO répond de la maximisation de la valeur du produit."],
+   ex:"Environ 4 questions. La bonne réponse privilégie les mesures de valeur (satisfaction, usage, revenus) plutôt que la vélocité.",
+   nu:"Le guide ne prescrit aucune métrique. Scrum.org propose l'Evidence-Based Management (chapitre 5) pour mesurer la valeur.",
+   tr:"« Velocity is the best measure of value » : faux. La vélocité mesure au mieux une quantité de travail, pas la valeur."},
+  {t:"Product Backlog Management",f:"La gestion du Product Backlog",w:3,
+   d:"Le PO répond d'une gestion efficace du backlog : élaborer et communiquer le Product Goal, créer et communiquer les éléments, les ordonner, garder le backlog transparent, visible et compris. Le refinement (affinage) est une activité continue ; les Developers qui feront le travail font l'estimation (sizing).",
+   k:["ordered","emergent","refinement","sizing","ready for selection","single source of work","delegate"],
+   en:["The Product Backlog is an emergent, ordered list of what is needed to improve the product.","Le Product Backlog est une liste émergente et ordonnée de ce qui est nécessaire pour améliorer le produit."],
+   ex:"Environ 5 questions : qui ordonne, qui estime, qui peut ajouter des éléments, le refinement n'est pas un événement.",
+   nu:"Le PO peut déléguer ce travail, mais reste accountable. Ceux qui veulent changer le backlog doivent convaincre le PO.",
+   tr:"La règle « refinement ≤ 10 % de la capacité » a disparu en 2020. User Stories et story points sont des pratiques facultatives."}
+ ],
+ synth:[
+  ["Only what has already happened may be used for forward-looking decision making.","Seul le passé observé guide la prévision."],
+  ["Burn-downs and burn-ups are useful but do not replace empiricism.","Les graphiques aident mais ne remplacent pas l'empirisme."],
+  ["An Increment may be released before the end of the Sprint; the Sprint Review is not a gate.","On peut livrer avant la fin du Sprint."],
+  ["The Product Goal is the long-term objective; fulfill or abandon it before taking on the next.","Un Product Goal à la fois."],
+  ["The Product Owner maximizes value; value is about outcomes, not output.","La valeur se mesure en résultats, pas en volume."],
+  ["The Product Backlog is emergent, ordered, and the single source of work.","Le backlog est émergent, ordonné, source unique du travail."],
+  ["The Developers who will do the work size the items; the Product Owner orders them.","Les Developers estiment ; le PO ordonne."]
+ ],
+ quiz:[
+  {q:"According to the Scrum Guide, what may be used for forward-looking decision making?",o:["Only what has already happened","The detailed release plan","Management's targets","The team's best guess"],a:[0],e:"Citation du guide : seul ce qui s'est déjà passé peut guider les décisions."},
+  {q:"What is true about burn-down charts?",o:["They are mandatory in Scrum","They are useful but do not replace the importance of empiricism","They must be reviewed in every Daily Scrum","They replace the Sprint Review"],a:[1],e:"Le guide cite burn-downs, burn-ups et cumulative flows comme pratiques utiles, pas obligatoires."},
+  {q:"When can an Increment be released?",o:["Only after the Sprint Review","Only at the end of a release Sprint","Whenever it meets the Definition of Done and the business decides to release it, even before the Sprint ends","Only when the Product Backlog is empty"],a:[2],e:"« An Increment may be delivered to stakeholders prior to the end of the Sprint. »"},
+  {q:"Who is accountable for ordering the Product Backlog?",o:["The Scrum Master","The Developers","The Product Owner","The stakeholders"],a:[2],e:"Le PO ordonne le backlog ; il peut déléguer le travail mais reste accountable."},
+  {q:"Who is responsible for sizing Product Backlog items?",o:["The Product Owner","The Developers who will be doing the work","The Scrum Master","The most senior Developer"],a:[1],e:"« The Developers who will be doing the work are responsible for the sizing. »"},
+  {q:"How does the Scrum Guide describe the Product Goal?",o:["A future state of the product that serves as a target to plan against","The objective of the current Sprint","A list of features for the next release","The company's annual budget target"],a:[0],e:"Le Product Goal est l'objectif à long terme de la Scrum Team, dans le Product Backlog."},
+  {q:"How is the Product Goal best related to the product vision?",o:["They are the same thing","The Product Goal is a concrete step toward the product vision","The vision replaces the Product Goal","The Developers define the vision"],a:[1],e:"Nuance : la vision vient des ressources Scrum.org ; le Product Goal est une étape concrète vers elle."},
+  {q:"Is a Definition of Ready required by Scrum?",o:["Yes, before every Sprint Planning","Yes, created by the Scrum Master","No, it is an optional practice","Only for teams of more than 10 people"],a:[2],e:"Le guide parle de PBI « ready for selection », pas d'une Definition of Ready obligatoire."},
+  {q:"What is Product Backlog refinement?",o:["A Scrum event held once per Sprint","An ongoing activity to break down and add details to Product Backlog items","A meeting where the Scrum Master assigns work","A release approval step"],a:[1],e:"Activité continue : description, ordre, taille. Ce n'est pas un événement."},
+  {q:"What should primarily be used to judge product value?",o:["The number of story points delivered","Outcomes for customers and the organization","Hours worked by the team","The number of features shipped"],a:[1],e:"Outcome (effet) plutôt qu'output (volume produit)."},
+  {q:"Stakeholders ask for a fixed scope and date for the next 12 months. What is the best approach for the Product Owner?",o:["Commit to the full plan","Use empirical forecasting based on delivered Increments and update it every Sprint","Refuse to give any forecast","Ask the Scrum Master to commit instead"],a:[1],e:"On prévoit à partir des Incréments réels et on met à jour la prévision régulièrement."},
+  {q:"How many Product Owners should a single product have?",o:["One per Scrum Team","One","A committee of business owners","As many as there are stakeholder groups"],a:[1],e:"« The Product Owner is one person, not a committee. »"},
+  {q:"A stakeholder wants to change the order of the Product Backlog. What should they do?",o:["Edit the Product Backlog directly","Ask the Scrum Master to change it","Try to convince the Product Owner","Ask the Developers to work on their item first"],a:[2],e:"« Those wanting to change the Product Backlog can do so by trying to convince the Product Owner. »"},
+  {q:"Which statement about the Product Backlog is correct?",o:["It is fixed once approved","It is an emergent, ordered list and the single source of work","It is owned by the Developers","It contains only technical tasks"],a:[1],e:"Liste émergente et ordonnée, source unique du travail de la Scrum Team."},
+  {q:"According to the Scrum Guide, what makes Developers more confident in their Sprint forecasts? (Choose two)",o:["Their past performance","Their upcoming capacity","The number of stakeholders","The deadline set by management"],a:[0,1],e:"Le guide cite performance passée, capacité à venir et Definition of Done."}
+ ]
+},
+{
+ id:"c4", title:"Developing and Delivering Products Professionally", fr:"Développer et livrer des produits de manière professionnelle", weight:1,
+ intro:"Les pratiques techniques et le flux. Ces thèmes sont peu présents au PSM I (le guide n'en parle presque pas) et approfondis au PSM II, au PSD et au PSK. À l'examen, ils servent surtout à rappeler : la qualité ne baisse pas, l'architecture se construit dans les Sprints, et le flux complète Scrum sans le remplacer.",
+ topics:[
+  {t:"Emergent Software Development",f:"Développement et architecture émergents",w:1,
+   d:"L'architecture et la conception émergent au fil des Sprints, en même temps que la valeur livrée. On prend les décisions au moment le plus responsable, à partir de ce que l'on apprend. Des pratiques comme le refactoring, le TDD et l'intégration continue soutiennent cette émergence. Les décisions techniques appartiennent aux Developers.",
+   k:["emergent architecture","refactoring","test-driven development","continuous integration","Developers","within the Sprint"],
+   en:["No one else tells them how to turn Product Backlog items into Increments of value.","Personne d'autre ne leur dit comment transformer les éléments du backlog en Incréments."],
+   ex:"Au PSM I : « où placer le travail d'architecture ? » → dans les Sprints, avec un Incrément utilisable à chaque Sprint.",
+   nu:"Le guide ne cite aucune pratique d'ingénierie : Scrum « wraps around existing practices ». Les pratiques XP viennent des ressources Scrum.org.",
+   tr:"Un « Sprint 0 » pour faire toute l'architecture avant de commencer : n'existe pas dans Scrum."},
+  {t:"Managing Technical Risk",f:"Maîtriser le risque technique",w:1,
+   d:"Livrer un Incrément utilisable et vérifié à chaque Sprint réduit le risque. La dette technique (le coût futur de raccourcis pris aujourd'hui) doit être rendue transparente, par exemple dans le Product Backlog, et limitée par une Definition of Done exigeante.",
+   k:["technical debt","Definition of Done","undone work","integration","transparency","risk"],
+   en:["Scrum employs an iterative, incremental approach to optimize predictability and to control risk.","Scrum utilise une approche itérative et incrémentale pour la prévisibilité et la maîtrise du risque."],
+   ex:"Questions sur la qualité : on ne baisse pas la DoD pour tenir une date ; on renforce la DoD en Retrospective quand des problèmes apparaissent.",
+   nu:"« Technical debt » n'est pas dans le guide 2020, mais Scrum.org le traite dans ses ressources. Plus la dette est grande, plus la capacité d'innovation baisse.",
+   tr:"Un « Hardening Sprint » avant chaque release pour corriger les bugs révèle une DoD insuffisante ; ce n'est pas du Scrum."},
+  {t:"Optimizing Flow",f:"Optimiser le flux",w:1,
+   d:"Le Kanban Guide for Scrum Teams ajoute à Scrum une gestion du flux (le mouvement de la valeur dans le système). Quatre pratiques : visualiser le workflow, limiter le travail en cours (WIP), gérer activement les éléments, inspecter et adapter la Definition of Workflow. Quatre mesures : WIP, Throughput, Work Item Age, Cycle Time.",
+   k:["flow","Work in Progress (WIP)","Throughput","Work Item Age","Cycle Time","Service Level Expectation","Definition of Workflow"],
+   en:["Flow is the movement of value throughout the product development system.","Le flux est le mouvement de la valeur dans le système de développement."],
+   ex:"Rare au PSM I. Retenez les 4 mesures et que Kanban ne remplace ni le Sprint ni le Sprint Goal.",
+   nu:"Loi de Little : en moyenne, Cycle Time = WIP ÷ Throughput. Limiter le WIP réduit donc le temps de traversée. Le Service Level Expectation (SLE) prévoit le temps de traversée d'un élément.",
+   tr:"La vélocité n'est pas une mesure de flux du Kanban Guide."}
+ ],
+ synth:[
+  ["Architecture and design emerge within Sprints; every Sprint delivers a usable Increment.","L'architecture émerge dans les Sprints."],
+  ["Technical decisions belong to the Developers.","Les décisions techniques appartiennent aux Developers."],
+  ["Quality does not decrease; strengthen the Definition of Done instead of skipping it.","On renforce la DoD au lieu de la contourner."],
+  ["Make technical debt transparent; hidden debt reduces the ability to deliver value.","Rendre la dette technique visible."],
+  ["Kanban with Scrum: visualize, limit WIP, actively manage items, adapt the Definition of Workflow.","Les 4 pratiques Kanban."],
+  ["Flow metrics: WIP, Throughput, Work Item Age, Cycle Time.","Les 4 mesures de flux."],
+  ["Kanban complements Scrum; it does not replace the Sprint or the Sprint Goal.","Kanban complète Scrum sans le remplacer."]
+ ],
+ quiz:[
+  {q:"When should architecture work happen in Scrum?",o:["In a dedicated Sprint 0 before any value is delivered","Within Sprints, emerging alongside the delivery of value","Only after the product is released","In a separate architecture team outside Scrum"],a:[1],e:"Chaque Sprint produit un Incrément utilisable ; l'architecture émerge en parallèle."},
+  {q:"Who makes technical design decisions in a Scrum Team?",o:["The Scrum Master","The Product Owner","The Developers","An external architecture board"],a:[2],e:"Les Developers décident du « comment »."},
+  {q:"What is the best way to deal with growing technical debt?",o:["Hide it to avoid worrying stakeholders","Make it transparent and address it, for example through the Product Backlog and a stronger Definition of Done","Plan a hardening Sprint every quarter","Ignore it until the product is released"],a:[1],e:"Transparence et qualité : la dette doit être visible et traitée."},
+  {q:"To meet the Sprint Goal, the Developers propose skipping some tests required by the Definition of Done. Is this acceptable?",o:["Yes, if the Product Owner agrees","Yes, if they fix it next Sprint","No, quality does not decrease","Yes, if the Scrum Master approves"],a:[2],e:"« Quality does not decrease. » Le périmètre se renégocie ; la DoD ne se négocie pas."},
+  {q:"Integrating work continuously primarily reduces:",o:["Integration risk","The need for a Product Owner","The length of the Sprint","The need for a Definition of Done"],a:[0],e:"Intégrer souvent fait apparaître les problèmes tôt et réduit le risque."},
+  {q:"Which are the flow measures described in the Kanban Guide for Scrum Teams? (Choose four)",o:["Work in Progress","Throughput","Work Item Age","Cycle Time","Velocity"],a:[0,1,2,3],e:"WIP, Throughput, Work Item Age, Cycle Time. La vélocité n'en fait pas partie."},
+  {q:"What effect does limiting Work in Progress usually have?",o:["Longer cycle times","Better flow and shorter cycle times","More multitasking","Fewer Sprint Reviews"],a:[1],e:"Moins de travail en cours, moins de multitâche : le travail traverse le système plus vite."},
+  {q:"What is Work Item Age?",o:["The time between an item's creation and its deletion","The elapsed time since a work item started","The age of the oldest Developer","The time an item spends in the Product Backlog"],a:[1],e:"Le temps écoulé depuis le début du travail sur un élément encore en cours."},
+  {q:"True or False: using Kanban with Scrum replaces the Sprint.",o:["True","False"],a:[1],e:"Kanban complète Scrum ; Sprint, événements et Sprint Goal restent en place."},
+  {q:"What is a Service Level Expectation (SLE)?",o:["A contract with customers","A forecast of how long a single work item should take to flow from start to finish","The Sprint length","The minimum velocity"],a:[1],e:"Le SLE prévoit le temps de traversée d'un élément, avec une probabilité."},
+  {q:"Little's Law relates which three measures?",o:["Velocity, capacity, and Sprint length","WIP, throughput, and cycle time","Story points, hours, and defects","Budget, scope, and time"],a:[1],e:"En moyenne, Cycle Time = WIP ÷ Throughput."},
+  {q:"An organization delivers usable Increments only once every three months. What does this mainly increase?",o:["Risk, because feedback and integration come late","Transparency","Team morale","Product Owner authority"],a:[0],e:"L'approche itérative et incrémentale vise à maîtriser le risque ; des livraisons rares le font grimper."},
+  {q:"Which practices support emergent design? (Choose two)",o:["Refactoring","Test-driven development","Big design up front","Freezing the architecture before Sprint 1"],a:[0,1],e:"Refactoring et TDD permettent de faire évoluer la conception en sécurité."},
+  {q:"A team plans a hardening Sprint before each release to fix defects. What does this most likely indicate?",o:["A mature Scrum implementation","A Definition of Done that is not strong enough","A good release strategy","Too many Developers"],a:[1],e:"Si chaque Incrément était vraiment Done, un Sprint de stabilisation serait inutile."},
+  {q:"Who is required to conform to the Definition of Done?",o:["The Developers","The stakeholders","The Scrum Master only","The Product Owner only"],a:[0],e:"« The Developers are required to conform to the Definition of Done. »"}
+ ]
+},
+{
+ id:"c5", title:"Evolving the Agile Organization", fr:"Faire évoluer l'organisation agile", weight:1,
+ intro:"Le Scrum Master comme agent de changement dans l'organisation. Peu de questions directes au PSM I, mais l'esprit revient souvent : l'organisation structure et responsabilise les équipes, et la valeur se pilote par des preuves.",
+ topics:[
+  {t:"Organizational Design and Culture",f:"Conception organisationnelle et culture",w:1,
+   d:"Les équipes sont structurées et responsabilisées par l'organisation pour gérer leur propre travail. On les organise autour de produits et de la valeur, plutôt qu'en silos de compétences. La culture compte : la sécurité psychologique permet de dire les problèmes tôt. Le SM aide l'organisation à adopter Scrum et lève les barrières entre parties prenantes et équipes.",
+   k:["structured and empowered by the organization","psychological safety","change agent","product-centric teams","removing barriers","Conway's Law"],
+   en:["They are structured and empowered by the organization to manage their own work.","Elles sont structurées et responsabilisées par l'organisation pour gérer leur propre travail."],
+   ex:"Questions sur le SM au service de l'organisation, et sur le rôle du management (créer l'environnement, respecter les décisions du PO).",
+   nu:"La loi de Conway (les systèmes reflètent la structure de communication de l'organisation) et les modèles de culture viennent des ressources Scrum.org, pas du guide.",
+   tr:"Le guide ne définit aucun rôle de manager dans la Scrum Team. Un manager n'assiste pas à la Retrospective pour évaluer l'équipe."},
+  {t:"Evidence-Based Management",f:"Le pilotage par les preuves (EBM)",w:1,
+   d:"L'EBM (Scrum.org) applique l'empirisme au pilotage de la valeur. Objectifs à trois niveaux : Strategic Goal, Intermediate Goals, Immediate Tactical Goals. On mesure quatre Key Value Areas : Current Value (valeur actuelle), Unrealized Value (valeur potentielle non encore captée), Time to Market (rapidité de livraison), Ability to Innovate (capacité à livrer du nouveau).",
+   k:["Evidence-Based Management","Current Value","Unrealized Value","Time to Market","Ability to Innovate","Strategic Goal","Key Value Measures"],
+   en:["Only what has already happened may be used for forward-looking decision making.","L'EBM prolonge cette idée du guide : décider sur des preuves."],
+   ex:"Rare au PSM I, mais utile pour les questions « Product Value » : préférer des mesures de valeur aux mesures d'activité.",
+   nu:"La dette technique et les tâches non planifiées réduisent l'Ability to Innovate. Les Key Value Areas se mesurent ensemble : optimiser l'une en sacrifiant les autres est un piège.",
+   tr:"Mesurer le succès au nombre de points livrés ou de fonctionnalités « dans les temps » ne dit rien de la valeur."}
+ ],
+ synth:[
+  ["Scrum Teams are structured and empowered by the organization to manage their own work.","L'organisation structure et responsabilise les équipes."],
+  ["Organize teams around products and value, not component silos.","Des équipes orientées produit."],
+  ["Psychological safety enables transparency and faster learning.","La sécurité psychologique accélère l'apprentissage."],
+  ["The Scrum Master is a change agent who removes barriers between stakeholders and Scrum Teams.","Le SM est un agent de changement."],
+  ["EBM: Strategic, Intermediate and Immediate Tactical Goals.","EBM : trois niveaux d'objectifs."],
+  ["EBM Key Value Areas: Current Value, Unrealized Value, Time to Market, Ability to Innovate.","Les 4 domaines de valeur clés."],
+  ["Measure outcomes and value, not activity or output.","Mesurer la valeur, pas l'activité."]
+ ],
+ quiz:[
+  {q:"Which are the four Key Value Areas of Evidence-Based Management? (Choose four)",o:["Current Value","Unrealized Value","Time to Market","Ability to Innovate","Velocity"],a:[0,1,2,3],e:"Les 4 KVA de l'EBM. La vélocité n'en fait pas partie."},
+  {q:"In EBM, Unrealized Value refers to:",o:["Value already delivered to customers","Potential future value that could be realized if the organization met all potential customer needs","The cost of the Scrum Team","Value lost because of defects"],a:[1],e:"La valeur potentielle que l'organisation ne capte pas encore."},
+  {q:"In EBM, Time to Market measures:",o:["The organization's ability to quickly deliver new capabilities, services or products","The length of a Sprint","The time the Product Owner spends with customers","The number of releases per year required by contract"],a:[0],e:"La capacité à livrer vite et à apprendre vite."},
+  {q:"In EBM, Ability to Innovate measures:",o:["The number of ideas in the Product Backlog","The effectiveness of the organization to deliver new capabilities that might better meet customer needs","The budget for research","The seniority of Developers"],a:[1],e:"Elle est freinée notamment par la dette technique et le travail non planifié."},
+  {q:"What is the goal hierarchy used in EBM?",o:["Strategic Goal, Intermediate Goals, Immediate Tactical Goals","Vision, Mission, Tasks","Epic, Feature, Story","Annual, Quarterly, Daily"],a:[0],e:"Trois niveaux, chacun inspecté et adapté de manière empirique."},
+  {q:"Evidence-Based Management is primarily:",o:["A way to rank Developers","An empirical approach to measure value and improve outcomes","A replacement for Scrum","A budgeting method"],a:[1],e:"EBM applique l'empirisme à la valeur et aux résultats."},
+  {q:"Which measure tells you least about the value delivered?",o:["Customer satisfaction","Usage of new features","Lines of code written","Revenue per customer"],a:[2],e:"Les lignes de code mesurent une activité, pas la valeur."},
+  {q:"What is a key benefit of psychological safety in a Scrum Team?",o:["People avoid conflict at all costs","Problems and mistakes are raised early, improving transparency","Managers no longer need to be involved","The team never fails"],a:[1],e:"On ose dire les problèmes tôt, ce qui nourrit la transparence et l'adaptation."},
+  {q:"Which is a way the Scrum Master serves the organization?",o:["Removing barriers between stakeholders and Scrum Teams","Hiring and firing Developers","Setting the team's budget","Approving every release"],a:[0],e:"Citation du guide : « Removing barriers between stakeholders and Scrum Teams »."},
+  {q:"How are teams best organized in an agile organization?",o:["By technical component (UI team, database team, test team)","Around products and the delivery of value","By seniority","By location only"],a:[1],e:"Des équipes pluridisciplinaires autour du produit réduisent les dépendances et les transferts."},
+  {q:"According to the Scrum Guide, who structures and empowers Scrum Teams to manage their own work?",o:["The Scrum Master","The organization","The Product Owner","The Developers alone"],a:[1],e:"« They are structured and empowered by the organization to manage their own work. »"},
+  {q:"What is the most helpful role for management in an organization using Scrum?",o:["Assign tasks to Developers daily","Create an environment that supports self-managing teams and respect the Product Owner's decisions","Attend every Daily Scrum to monitor progress","Approve the Sprint Backlog"],a:[1],e:"Le management crée l'environnement ; l'organisation doit respecter les décisions du PO."},
+  {q:"Conway's Law states that:",o:["Teams should never exceed seven people","Systems tend to mirror the communication structure of the organization that builds them","Velocity always increases over time","Work expands to fill the time available"],a:[1],e:"D'où l'intérêt d'organiser les équipes autour du produit visé."},
+  {q:"Which factor most directly reduces Ability to Innovate?",o:["Short Sprints","High technical debt","A clear Product Goal","Frequent releases"],a:[1],e:"La dette technique consomme la capacité qui pourrait servir à livrer du nouveau."},
+  {q:"A company judges success by the percentage of planned features delivered on time. What is a better approach?",o:["Increase the number of planned features","Measure outcomes and value, for example with the EBM Key Value Areas","Measure hours worked","Measure velocity across teams"],a:[1],e:"Livrer « à l'heure » ne prouve pas la valeur ; on mesure les résultats."}
+ ]
+}];
+
+const W = {3:["Poids PSM I : élevé","w3"],2:["Poids PSM I : moyen","w2"],1:["Poids PSM I : faible","w1"]};
+const state = {};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function tabs(active){
+  const t = document.getElementById("tabs");
+  t.innerHTML = "";
+  const items = [["home","Accueil"], ...CH.map((c,i)=>[c.id, (i+1)+". "+c.title]), ["all","Synthèse globale"]];
+  items.forEach(([id,label])=>{
+    const b = document.createElement("button");
+    b.textContent = label; if(id===active) b.className="on";
+    b.onclick = ()=>show(id); t.appendChild(b);
+  });
+}
+
+function home(){
+  let h = `<h2>Comment utiliser cette page</h2><p class="sub">Chaque chapitre correspond à un domaine de compétences du parcours Scrum Master de Scrum.org.</p>
+  <div class="legend">
+   <div class="box b-ex"><span class="chip c-ex">Vision examen</span><br>Ce que l'examen PSM I teste vraiment sur ce thème.</div>
+   <div class="box b-nu"><span class="chip c-nu">Nuance</span><br>Ce que dit exactement le guide, et ce qui vient d'ailleurs.</div>
+   <div class="box b-tr"><span class="chip c-tr">Piège</span><br>La mauvaise réponse qui semble évidente.</div>
+   <div class="box b-en"><span class="chip c-en">EN</span><div class="q">« Phrase officielle en anglais. »</div><div class="fr">Sa traduction française.</div></div>
+  </div>
+  <div class="intro"><h3>Le mode apprentissage</h3><p>Chaque chapitre se termine par 15 questions en anglais, comme à l'examen. Dès que vous répondez, la bonne réponse et l'explication en français s'affichent. Pour les questions à choix multiples (« Choose two », « Choose four »…), cochez toutes vos réponses puis validez.</p></div>
+  <div class="intro"><h3>Poids estimé au PSM I</h3><p>Le premier domaine (Understanding and Applying Scrum) représente l'essentiel de l'examen. Les domaines 4 et 5 sont surtout approfondis au PSM II et au-delà. Les badges de poids sont une estimation pédagogique, pas une donnée officielle de Scrum.org.</p></div>`;
+  CH.forEach((c,i)=>{ h += `<div class="intro" style="cursor:pointer" onclick="show('${c.id}')"><h3>${i+1}. ${c.title} <span class="weight ${W[c.weight][1]}">${W[c.weight][0]}</span></h3><p class="sub" style="margin:0">${c.fr} · ${c.topics.map(t=>t.t).join(" · ")}</p></div>`; });
+  return h;
+}
+
+function chapter(c, idx){
+  let h = `<h2>${idx+1}. ${c.title}</h2><p class="sub">${c.fr} <span class="weight ${W[c.weight][1]}">${W[c.weight][0]}</span></p><div class="intro">${c.intro}</div>`;
+  c.topics.forEach((t,i)=>{
+    h += `<details class="topic" ${i===0?"open":""}><summary><span class="n">${i+1}</span><span><span class="t">${t.t}</span><br><span class="tf">${t.f}</span></span><span class="weight ${W[t.w][1]}">${W[t.w][0].replace("Poids PSM I : ","")}</span><span class="arr">›</span></summary><div class="body">
+      <p>${t.d}</p>
+      <div class="terms">${t.k.map(x=>`<span>${x}</span>`).join("")}</div>
+      <div class="box b-en"><span class="chip c-en">EN</span><div class="q">« ${t.en[0]} »</div><div class="fr">${t.en[1]}</div></div>
+      <div class="grid2">
+        <div class="box b-ex"><span class="chip c-ex">Vision examen</span><br>${t.ex}</div>
+        <div class="box b-nu"><span class="chip c-nu">Nuance</span><br>${t.nu}</div>
+      </div>
+      <div class="box b-tr"><span class="chip c-tr">Piège</span><br>${t.tr}</div>
+    </div></details>`;
+  });
+  h += synthBlock(c);
+  h += `<div class="quizhead"><h2 style="margin:0">Quiz · 15 questions (learn mode)</h2><span><span class="score" id="sc-${c.id}"></span> <button class="btn ghost" onclick="resetQuiz('${c.id}')">Recommencer</button></span></div><div id="qz-${c.id}"></div>`;
+  return h;
+}
+
+function synthBlock(c){
+  return `<div class="synth"><h3>Key takeaways · ${c.title}</h3><ul>${c.synth.map(s=>`<li>${s[0]}<span class="fr">${s[1]}</span></li>`).join("")}</ul></div>`;
+}
+
+function renderQuiz(c){
+  if(!state[c.id]) state[c.id] = c.quiz.map(()=>({sel:[],done:false,ok:false}));
+  const box = document.getElementById("qz-"+c.id);
+  box.innerHTML = "";
+  c.quiz.forEach((q,qi)=>{
+    const st = state[c.id][qi], multi = q.a.length>1;
+    const d = document.createElement("div"); d.className="qcard";
+    d.innerHTML = `<div class="qn">Question ${qi+1} / ${c.quiz.length}${multi?" · choix multiples":""}</div><div class="qt">${esc(q.q)}</div>${multi?`<div class="hint">Sélectionnez ${q.a.length} réponses puis validez.</div>`:""}`;
+    q.o.forEach((o,oi)=>{
+      const b = document.createElement("button"); b.className="opt"; b.textContent=o;
+      if(st.done){ b.disabled=true; if(q.a.includes(oi)) b.classList.add("good"); else if(st.sel.includes(oi)) b.classList.add("bad"); }
+      else if(st.sel.includes(oi)) b.classList.add("sel");
+      b.onclick = ()=>{ if(st.done) return;
+        if(multi){ st.sel = st.sel.includes(oi)? st.sel.filter(x=>x!==oi) : [...st.sel,oi]; renderQuiz(c); }
+        else { st.sel=[oi]; finish(c,qi); } };
+      d.appendChild(b);
+    });
+    if(multi && !st.done){ const v=document.createElement("button"); v.className="btn"; v.textContent="Valider"; v.disabled = st.sel.length===0; v.onclick=()=>finish(c,qi); d.appendChild(v); }
+    const fb = document.createElement("div"); fb.className = "fb"+(st.done?" show "+(st.ok?"ok":"ko"):"");
+    if(st.done) fb.innerHTML = `<b>${st.ok?"Correct !":"Incorrect"}</b>${q.e}`;
+    d.appendChild(fb); box.appendChild(d);
+  });
+  const done = state[c.id].filter(s=>s.done).length, ok = state[c.id].filter(s=>s.ok).length;
+  document.getElementById("sc-"+c.id).textContent = `Score : ${ok} / ${done} répondues · ${c.quiz.length - done} restantes`;
+}
+function finish(c,qi){
+  const q=c.quiz[qi], st=state[c.id][qi];
+  st.done=true; st.ok = st.sel.length===q.a.length && q.a.every(x=>st.sel.includes(x));
+  renderQuiz(c);
+}
+function resetQuiz(id){ delete state[id]; const c=CH.find(x=>x.id===id); renderQuiz(c); }
+
+function all(){
+  let h = `<h2>Synthèse globale · What to remember</h2><p class="sub">Les points clés des 5 domaines, en anglais pour l'examen, avec la traduction française.</p>`;
+  CH.forEach(c=> h += synthBlock(c));
+  return h;
+}
+
+function show(id){
+  tabs(id);
+  const app = document.getElementById("app");
+  if(id==="home") app.innerHTML = home();
+  else if(id==="all") app.innerHTML = all();
+  else { const i = CH.findIndex(c=>c.id===id); app.innerHTML = chapter(CH[i], i); renderQuiz(CH[i]); }
+  window.scrollTo({top:0});
+}
+show("home");
+</script>
+</body>
+</html>
