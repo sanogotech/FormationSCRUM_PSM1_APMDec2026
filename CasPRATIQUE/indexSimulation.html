@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur PSM I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+/* VOICE: un poste de pilotage de Scrum Master, sérieux et encourageant, comme un exercice d'examen bien construit.
+   IDEA: le tableau de bord d'un Sprint : un dossier de mission par cas, des jauges qui réagissent à chaque décision.
+   PICTURE: l'écran de jeu lui-même (situation, 4 options, jauges vivantes) ; à l'accueil, la grille des 10 dossiers.
+   COLOUR and TYPE: charte NOVA du formateur : bleu nuit dominant, or en accent, vert et rouge réservés aux verdicts ; Source Serif 4 + Source Sans 3.
+   LAYOUT: bandeau bleu nuit, contenu jusqu'à 1240px, jeu en 2 colonnes (décision | jauges) qui s'empilent sous 860px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8fd,#0b1029);--panel:light-dark(#ffffff,#141b3d);--soft:light-dark(#eef3fd,#1b2350);
+--ink:light-dark(#1a1f36,#eef3fd);--mute:light-dark(#566079,#a9b4d3);--line:light-dark(#d5dcea,#2a3466);
+--navy:#1e2761;--gold:#d9a21b;--goldink:light-dark(#8a6208,#f0c04a);--ok:light-dark(#2e7d5b,#5cc497);--ko:light-dark(#c0392b,#ff7a6b);--mid:light-dark(#3a6ea5,#86b4ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",Calibri,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Cambria,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--navy);color:#fff}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:14px}
+.brand{font-family:"Source Serif 4",serif;font-weight:700;font-size:20px;margin-right:auto;background:none;border:0;color:#fff;padding:0}
+.brand small{display:block;font:600 13px "Source Sans 3",sans-serif;color:#cadcfc}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+.nb{background:transparent;color:#cadcfc;border:1px solid #3a4685;border-radius:22px;padding:9px 16px;min-height:44px}
+.nb[aria-current=true]{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}
+.mode{display:flex;border:1px solid #3a4685;border-radius:22px;overflow:hidden}
+.mode button{background:transparent;color:#cadcfc;border:0;padding:9px 14px;min-height:44px}
+.mode button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700}
+main.wrap{padding-top:clamp(22px,3vw,40px);padding-bottom:60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:26px}
+.hero h1{font-size:clamp(30px,4vw,46px)}
+.hero p{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 clamp(24px,3vw,32px) "Source Serif 4",serif;color:var(--navy)}
+:root:not([data-theme=light]) .stat b{color:light-dark(var(--navy),#cadcfc)}
+.stat span{font-size:13px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:22px;padding:8px 14px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink);box-shadow:0 2px 6px rgba(30,39,97,.06);transition:transform .15s}
+.case:hover{transform:translateY(-2px)}
+.case .no{font:700 13px "Source Sans 3";color:var(--goldink)}
+.case h3{font-size:20px}
+.case p{margin:0;color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tag{font-size:13px;background:var(--soft);border-radius:12px;padding:3px 10px;white-space:nowrap}
+.tag.done{background:var(--ok);color:#fff}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.kick{font-size:13px;font-weight:700;color:var(--goldink)}
+.sit{font-size:18px;margin:12px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--soft);border:2px solid transparent;color:var(--ink);border-radius:12px;padding:12px 14px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--mid)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.best{border-color:var(--ok)}.opt.best .k{background:var(--ok)}
+.opt.bad{border-color:var(--ko)}.opt.bad .k{background:var(--ko)}
+.opt.part{border-color:var(--gold)}.opt.part .k{background:var(--gold);color:var(--navy)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;background:var(--soft)}
+.fb h3{font-size:18px;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)}.fb.ko h3{color:var(--ko)}.fb.mid h3{color:var(--goldink)}
+.fb p{margin:6px 0 0}
+.rule{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:700}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.side{display:grid;gap:14px;position:sticky;top:14px}
+.meter{margin:10px 0}
+.meter .lab{display:flex;justify-content:space-between;font-size:14px}
+.meter .lab b{font-variant-numeric:tabular-nums}
+.track{height:12px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:4px}
+.fill{height:100%;border-radius:8px;background:var(--mid);transition:width .6s ease}
+.fill.lo{background:var(--ko)}.fill.hi{background:var(--ok)}
+.steps{display:flex;gap:6px;margin-top:8px}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--soft)}
+.steps i.on{background:var(--gold)}.steps i.g{background:var(--ok)}.steps i.r{background:var(--ko)}.steps i.p{background:var(--mid)}
+.timer{font:700 34px "Source Serif 4",serif;text-align:center;font-variant-numeric:tabular-nums}
+.timer.warn{color:var(--ko)}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+.intro h1{font-size:clamp(28px,3.6vw,42px);margin:6px 0 12px}
+.cast{margin:0;padding-left:18px}
+.score{font:700 clamp(54px,9vw,84px) "Source Serif 4",serif;line-height:1;color:var(--navy)}
+:root:not([data-theme=light]) .score{color:light-dark(var(--navy),#cadcfc)}
+.verdict{font-weight:700;font-size:18px;margin-top:6px}
+.rev{display:grid;gap:10px;margin-top:16px}
+.rev .item{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rev .item b{display:block}
+.rev .pts{float:right;font-weight:700;white-space:nowrap}
+.axes{display:grid;gap:10px}
+.axis{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 54px;gap:12px;align-items:center}
+.axis .pc{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.axis .nm{font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:860px){.play,.intro,.hero,.two{grid-template-columns:minmax(0,1fr)}.side{position:static}.axis{grid-template-columns:minmax(0,1fr) 54px}.axis .track{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.sit{font-size:17px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+@media(prefers-reduced-motion:reduce){.fill,.case,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <button class="brand" id="home-btn">Simulateur PSM I<small>10 cas réalistes · formation Scrum NOVA</small></button>
+  <nav aria-label="Navigation">
+    <button class="nb" data-v="cas">Les 10 cas</button>
+    <button class="nb" data-v="progres">Mes 13 axes</button>
+    <button class="nb" data-v="aide">Aide</button>
+  </nav>
+  <div class="mode" role="group" aria-label="Mode de jeu">
+    <button id="m-train" aria-pressed="true">Entraînement</button>
+    <button id="m-exam" aria-pressed="false">Examen</button>
+  </div>
+</div></header>
+<main class="wrap" id="app"><p>Chargement du simulateur…</p></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const AXES=["Scrum Team","Events","Self-Managing Teams","Forecasting & Release Planning","Done (Definition of Done)","Stakeholders & Customers","Coaching","Empiricism","Artifacts","Facilitation","Scrum Values","Product Backlog Management","Product Value"];
+const METERS=[["v","Valeur produit"],["e","Confiance de l'équipe"],["t","Transparence"],["s","Respect du cadre Scrum"]];
+const D={3:{v:8,e:10,t:10,s:15},1:{v:2,e:0,t:2,s:0},0:{v:-8,e:-10,t:-8,s:-15}};
+// Chaque option : [texte, points (3 meilleure, 1 partielle, 0 erronée), explication]
+const CASES=[
+{id:"akwaba",org:"Akwaba Telecom",sector:"Télécoms",role:"Scrum Master",level:"Débutant",title:"Lancer Scrum sur l'app de recharge",
+context:"Akwaba Telecom (opérateur fictif) refond son application de recharge et de transfert d'argent. La DSI découvre Scrum. Vous êtes le Scrum Master nouvellement nommé.",
+cast:["Mme Koné, DSI et sponsor","M. Traoré, ancien chef de projet","Fatim, Product Owner","14 personnes techniques disponibles"],
+steps:[
+{day:"Avant le Sprint 1",axis:1,q:"La DSI veut une seule équipe de 14 personnes, pilotée par M. Traoré qui répartira le travail. Que proposez-vous ?",
+opts:[["Garder les 14 personnes et prévoir plus de réunions de coordination.",0,"Une Scrum Team compte en général 10 personnes ou moins : au-delà, la communication se dégrade."],
+["Proposer que les personnes s'organisent elles-mêmes en 2 Scrum Teams partageant le même Product Backlog et la même Product Owner.",3,"C'est la réponse du Scrum Guide : des équipes petites, auto-gérées, sur un seul produit avec un seul Product Backlog et une seule PO."],
+["Séparer une équipe de développement et une équipe de test.",0,"Pas de sous-équipes en Scrum : chaque équipe est pluridisciplinaire et crée un Increment complet."],
+["Nommer une Product Owner par équipe pour aller plus vite.",0,"Un produit, une Product Owner. Plusieurs équipes partagent la même PO."]],
+rule:"Scrum Guide 2020 : une Scrum Team est assez petite pour rester agile, en général 10 personnes ou moins, sans sous-équipe ni hiérarchie."},
+{day:"Sprint 1 · Jour 2",axis:2,q:"M. Traoré demande que le Daily Scrum serve à ce que chacun lui rende compte de ce qu'il a fait. Que faites-vous ?",
+opts:[["Vous animez le Daily et lui transmettez un compte rendu écrit chaque jour.",0,"Le Daily n'est pas une réunion de reporting, ni au SM ni à un manager."],
+["Vous coachez les Developers pour que le Daily reste leur moment, centré sur le Sprint Goal, et vous montrez à M. Traoré où trouver la transparence (Sprint Backlog, Sprint Review).",3,"Le Daily est l'événement des Developers. La transparence pour les autres passe par les artefacts et la Review."],
+["Vous remplacez le Daily par un rapport écrit pour gagner du temps.",0,"Supprimer un événement fait perdre une occasion d'inspection et d'adaptation."],
+["Vous le laissez assister et poser ses questions pendant les 15 minutes.",1,"Possible en observation, mais ses questions transforment le Daily en reporting : à cadrer."]],
+rule:"Le Daily Scrum est un événement de 15 minutes pour les Developers. Il sert à inspecter l'avancement vers le Sprint Goal et à adapter le Sprint Backlog."},
+{day:"Sprint 2 · Jour 8",axis:2,q:"Un élément important ne sera pas fini. Les Developers proposent de prolonger le Sprint de 3 jours. Quelle est votre position ?",
+opts:[["Accepter, exceptionnellement, puisque l'élément est important.",0,"La durée d'un Sprint est fixe : on ne la prolonge pas."],
+["Garder la durée, renégocier le périmètre avec la PO, et découper l'élément pour les prochains Sprints.",3,"Le Sprint garde sa durée. Le périmètre se clarifie et se renégocie avec la PO."],
+["Prévoir un Sprint de stabilisation après la Release.",0,"Il n'existe pas de Sprint de stabilisation : chaque Sprint produit un Increment utilisable."],
+["Passer définitivement à des Sprints de 4 semaines à la prochaine rétrospective.",1,"La Scrum Team peut changer sa cadence entre deux Sprints, mais pas pour masquer un problème de découpage."]],
+rule:"Les Sprints ont une durée fixe d'un mois ou moins. Un nouveau Sprint commence dès la fin du précédent."},
+{day:"Sprint 2 · Jour 10",axis:6,q:"Mme Koné veut une Sprint Review en PowerPoint, pour « valider » le travail devant le comité de direction. Que proposez-vous ?",
+opts:[["Préparer de belles slides avec la PO.",0,"La Review porte sur l'Increment réel, pas sur une présentation."],
+["Organiser une séance de travail où les parties prenantes manipulent l'Increment et discutent avec la Scrum Team de la suite.",3,"La Review est une séance de travail : on inspecte le résultat et on adapte le Product Backlog."],
+["Annuler la Review puisque tout n'est pas terminé.",0,"La Review a lieu à chaque Sprint : elle montre ce qui est Done et éclaire la suite."],
+["Tenir la Review entre Developers et PO, sans les parties prenantes.",1,"La Review sans parties prenantes perd l'essentiel : le retour de ceux qui utilisent ou financent le produit."]],
+rule:"Sprint Review : la Scrum Team présente les résultats aux parties prenantes clés et ensemble ils discutent de l'avancement vers le Product Goal. Ce n'est pas une porte de validation."}]},
+
+{id:"saniassur",org:"SaniAssur",sector:"Assurance",role:"Product Owner",level:"Intermédiaire",title:"Ordonner un backlog sous pression",
+context:"SaniAssur (assureur fictif) lance une micro-assurance santé payable par Mobile Money. Vous êtes la Product Owner. Les directions métier veulent toutes passer en premier.",
+cast:["M. Bamba, directeur commercial","Mme Yao, directrice technique","Équipe Iroko (8 Developers)","Agents commerciaux terrain"],
+steps:[
+{day:"Refinement · semaine 1",axis:12,q:"M. Bamba exige que sa demande de « tableau des primes par agent » passe en tête du Product Backlog, dès aujourd'hui.",
+opts:[["L'accepter : il est directeur et finance le projet.",0,"La hiérarchie peut influencer, pas ordonner le Product Backlog à votre place."],
+["L'écouter, évaluer sa valeur et son coût du retard face au reste, décider de l'ordre et lui expliquer votre choix.",3,"Vous êtes redevable de l'ordre du Product Backlog. Ceux qui veulent le changer doivent vous convaincre."],
+["Demander aux Developers de voter pour trancher.",0,"Les Developers éclairent la taille et les risques ; l'ordre reste votre responsabilité."],
+["Le mettre en tête et l'ajouter au Sprint en cours pour lui faire plaisir.",0,"Ajouter du travail en cours de Sprint mettrait le Sprint Goal en danger."]],
+rule:"Pour que la Product Owner réussisse, toute l'organisation doit respecter ses décisions, visibles dans le contenu et l'ordre du Product Backlog."},
+{day:"Refinement · semaine 2",axis:13,q:"WSJF : « Paiement des cotisations Mobile Money » (coût du retard 41, taille 13) obtient 3,2 ; « Tableau de bord interne » (16, taille 3) obtient 5,3. Sans paiement, aucun client ne peut cotiser.",
+opts:[["Suivre le WSJF à la lettre : le tableau de bord d'abord.",1,"Le WSJF éclaire la décision mais ne voit pas qu'un MVP sans paiement n'a aucune valeur."],
+["Découper le paiement en une tranche plus petite (un seul opérateur) pour livrer tôt de la valeur et faire remonter son WSJF.",3,"Découper augmente le WSJF et la valeur livrée tôt. C'est l'usage intelligent de l'outil."],
+["Lancer les deux en parallèle dans le même Sprint, sans choisir.",0,"Ne pas choisir disperse l'équipe et dilue le Sprint Goal."],
+["Demander au Scrum Master de trancher.",0,"Le SM aide aux techniques de gestion du backlog, mais l'ordre vous appartient."]],
+rule:"Le WSJF (pratique issue de SAFe) n'est pas dans le Scrum Guide. La PO l'utilise comme aide, puis décide."},
+{day:"Sprint Planning 3",axis:9,q:"Le comité veut poursuivre trois objectifs produit en même temps : particuliers, entreprises et agents. Que faites-vous ?",
+opts:[["Définir trois Product Goals en parallèle.",0,"La Scrum Team poursuit un seul Product Goal à la fois."],
+["Garder un seul Product Goal à la fois ; les autres restent dans le Product Backlog comme objectifs futurs.",3,"Le Product Goal est l'engagement du Product Backlog : un seul à la fois, pour garder le focus."],
+["Remplacer le Product Goal par la liste des fonctionnalités.",0,"Le Product Goal décrit un état futur du produit, pas une liste."],
+["Se passer de Product Goal : les Sprint Goals suffisent.",0,"Sans Product Goal, les Sprint Goals n'ont pas de cap commun."]],
+rule:"Le Product Goal est dans le Product Backlog. La Scrum Team doit atteindre (ou abandonner) un objectif avant de passer au suivant."},
+{day:"Sprint 3 · Jour 6",axis:5,q:"Le parcours de souscription est Done au jour 6. Le marketing veut lancer la campagne tout de suite.",
+opts:[["Attendre la Sprint Review pour décider de livrer.",1,"Ce n'est pas faux, mais rien n'oblige à attendre : la valeur est disponible."],
+["Décider de livrer maintenant : l'Increment respecte la Definition of Done.",3,"Un Increment peut être livré avant la fin du Sprint. La Review n'est pas une porte de mise en production."],
+["Livrer aussi les éléments presque finis pour faire une plus belle campagne.",0,"Un élément qui ne respecte pas la DoD ne peut pas être livré."],
+["Demander la validation d'un comité avant toute livraison.",0,"Le Scrum Guide ne prévoit pas de comité ; la PO décide de la livraison d'un Increment Done."]],
+rule:"Plusieurs Increments peuvent être créés dans un Sprint. Leur somme est présentée en Review, mais un Increment peut être livré aux parties prenantes avant la fin du Sprint."}]},
+
+{id:"lagune",org:"Clinique Lagune",sector:"Santé",role:"Developer",level:"Intermédiaire",title:"Le dossier patient et la Definition of Done",
+context:"La Clinique Lagune (fictive) développe un dossier patient électronique. Les données de santé imposent une sécurité stricte. Vous êtes Developer dans l'équipe Kapok.",
+cast:["Dr Ouattara, directeur médical","Awa, Product Owner","Équipe Kapok (6 Developers)","Le responsable sécurité de la clinique"],
+steps:[
+{day:"Sprint 4 · Jour 10",axis:5,q:"Fin du Sprint : le chiffrement des données d'un écran n'est pas testé. L'écran fonctionne pour l'utilisateur.",
+opts:[["Le présenter comme Done et tester au prochain Sprint.",0,"Présenter un travail non Done crée une fausse transparence."],
+["Ne pas le considérer comme Done : il retourne au Product Backlog, et vous l'expliquez en Review.",3,"Sans DoD respectée, pas d'Increment. L'élément retourne au Product Backlog pour être réordonné."],
+["Créer un élément « dette technique » et déclarer l'écran Done.",0,"On ne contourne pas la DoD en déplaçant le travail ailleurs."],
+["Prolonger le Sprint de 2 jours pour finir les tests.",0,"Le Sprint ne se prolonge pas."]],
+rule:"Si un élément du Product Backlog ne respecte pas la Definition of Done, il ne peut pas être livré ni même présenté en Sprint Review. Il retourne au Product Backlog."},
+{day:"Rétrospective 4",axis:5,q:"La clinique a une DoD d'organisation (sécurité des données de santé). L'équipe veut une DoD plus légère pour aller plus vite.",
+opts:[["L'équipe remplace la DoD de la clinique par la sienne.",0,"Une DoD d'organisation s'impose au minimum à toutes les équipes."],
+["L'équipe respecte la DoD de la clinique au minimum et peut y ajouter des critères plus exigeants.",3,"C'est exactement la règle du Scrum Guide."],
+["Chaque Developer applique sa propre DoD.",0,"La DoD est partagée : elle crée une compréhension commune du travail terminé."],
+["La Product Owner décide seule de la DoD.",0,"La DoD est un engagement de la Scrum Team ou un standard de l'organisation, pas une décision de la seule PO."]],
+rule:"Si la DoD d'un Increment fait partie des standards de l'organisation, toutes les Scrum Teams doivent la suivre au minimum. Sinon, la Scrum Team crée une DoD adaptée au produit."},
+{day:"Sprint 5 · Jour 5",axis:3,q:"Les Developers découvrent qu'un élément est deux fois plus gros que prévu. Le Sprint Goal est en danger.",
+opts:[["Faire des heures supplémentaires sans rien dire.",0,"Cacher la situation viole l'ouverture et dégrade la qualité."],
+["Travailler avec la PO pour renégocier le périmètre, en gardant le Sprint Goal et la qualité.",3,"Le périmètre peut être clarifié et renégocié avec la PO à mesure qu'on apprend."],
+["Changer le Sprint Goal entre Developers.",0,"Le Sprint Goal ne change pas en cours de Sprint ; s'il devient obsolète, seule la PO peut annuler le Sprint."],
+["Sauter les tests automatisés pour tenir la date.",0,"La qualité ne baisse pas pendant le Sprint."]],
+rule:"Pendant le Sprint : aucun changement qui mette en danger le Sprint Goal, la qualité ne baisse pas, le périmètre peut être renégocié avec la PO."},
+{day:"Sprint 6 · Jour 3",axis:1,q:"Le seul spécialiste des tests est absent une semaine. Les éléments s'accumulent en attente de tests.",
+opts:[["Attendre son retour.",0,"Attendre bloque le flux et met le Sprint Goal en danger."],
+["Les autres Developers prennent les tests en charge : l'équipe s'entraide et reste collectivement responsable.",3,"Une équipe pluridisciplinaire partage la responsabilité de l'Increment, au-delà des spécialités."],
+["Demander au Scrum Master de trouver un remplaçant et de lui assigner les tests.",1,"Le SM peut aider à lever l'obstacle, mais il n'assigne pas le travail."],
+["Reporter tous les tests dans un Sprint dédié aux tests.",0,"Pas de Sprint de test : chaque Sprint produit un Increment Done."]],
+rule:"Les Developers sont collectivement redevables de la création d'un Increment utilisable à chaque Sprint. Il n'y a pas de sous-équipe ni de titre."}]},
+
+{id:"edemarches",org:"Portail e-Démarches",sector:"Administration",role:"Scrum Master",level:"Avancé",title:"Un contrat public à date fixe",
+context:"Un ministère fictif fait réaliser un portail de démarches en ligne par un intégrateur. Le contrat fixe une date et un périmètre. Vous êtes Scrum Master côté intégrateur.",
+cast:["M. Kouadio, chef de service au ministère","Mariam, Product Owner (intégrateur, mandatée par le ministère)","2 équipes de 7 Developers","La direction de l'intégrateur"],
+steps:[
+{day:"Comité de pilotage",axis:4,q:"Le ministère exige une date garantie pour 100 % du périmètre initial (420 points). La vélocité observée est de 55 à 65 points par Sprint pour les 2 équipes.",
+opts:[["Promettre la date du contrat pour rassurer.",0,"Promettre une certitude dans un contexte complexe contredit l'empirisme."],
+["Aider la PO à présenter une prévision en fourchette (7 à 8 Sprints) basée sur la vélocité, révisée à chaque Review, avec les arbitrages de périmètre possibles.",3,"La prévision s'appuie sur ce qui s'est déjà passé et s'exprime en fourchette révisée régulièrement."],
+["Ajouter 30 % de marge et s'engager ferme.",1,"La marge rassure mais reste une promesse figée ; mieux vaut une fourchette transparente et révisée."],
+["Refuser toute prévision : Scrum ne fait pas de planning.",0,"Scrum prévoit, de façon empirique ; refuser serait faux et nuirait à la confiance."]],
+rule:"Diverses pratiques de prévision existent (burn-down, burn-up, flux cumulé). Elles ne remplacent pas l'empirisme : seul ce qui s'est passé peut servir à décider."},
+{day:"Sprint 5 · Review",axis:8,q:"Le burn-up montre que le périmètre a grossi de 20 % depuis le début, par des demandes du ministère.",
+opts:[["Ne rien montrer avant la fin pour éviter les tensions.",0,"Cacher l'écart empêche toute adaptation."],
+["Rendre l'écart visible en Review ; la PO et les parties prenantes adaptent l'ordre et le périmètre.",3,"Transparence, inspection, adaptation : c'est exactement le moment prévu pour cela."],
+["Geler le Product Backlog jusqu'à la fin du contrat.",0,"Le Product Backlog est émergent ; le geler empêche de maximiser la valeur."],
+["Demander aux Developers d'augmenter leur vélocité de 20 %.",0,"La vélocité n'est pas un levier de pression : on gonflerait les estimations."]],
+rule:"La Sprint Review sert à inspecter le résultat et à déterminer les adaptations futures. Le Product Backlog peut être ajusté pour saisir de nouvelles opportunités."},
+{day:"Sprint 6 · Jour 2",axis:7,q:"M. Kouadio demande un diagramme de Gantt détaillé et un rapport d'avancement hebdomadaire par personne.",
+opts:[["Vous produisez le Gantt et les rapports vous-même.",1,"Cela apaise à court terme mais vous détourne de votre rôle et entretient une fausse précision."],
+["Vous le coachez : la transparence passe par le Product Backlog, l'Increment, le burn-up et la Review, à laquelle vous l'invitez.",3,"Le SM aide l'organisation à comprendre l'approche empirique et supprime les barrières avec les parties prenantes."],
+["Vous refusez : ce n'est pas Scrum.",0,"Refuser sans accompagner crée de la défiance."],
+["Vous demandez aux Developers de saisir leurs heures par tâche.",0,"Le suivi individuel nuit à l'auto-gestion et à la confiance."]],
+rule:"Le Scrum Master sert l'organisation : il guide et coache l'adoption de Scrum et l'aide à comprendre une approche empirique du travail complexe."},
+{day:"Sprint 7 · Jour 1",axis:11,q:"La direction de l'intégrateur veut verser une prime si la vélocité augmente de 20 %.",
+opts:[["Accepter : c'est motivant.",0,"Les estimations vont gonfler, la vélocité perdra toute utilité pour prévoir."],
+["Expliquer que la vélocité sert à prévoir, et proposer des mesures de résultat (démarches traitées en ligne, délai, satisfaction).",3,"Mesurer la valeur produite plutôt que la production protège l'empirisme et les valeurs."],
+["Convertir les points en heures pour objectiver la prime.",0,"Cela recrée une logique de devis et de contrôle individuel."],
+["Comparer les vélocités des deux équipes pour récompenser la meilleure.",0,"Les vélocités ne se comparent pas d'une équipe à l'autre."]],
+rule:"Les valeurs Scrum (engagement, focus, ouverture, respect, courage) et la transparence se dégradent dès qu'une mesure de planification devient un objectif."}]},
+
+{id:"cacaotrace",org:"CacaoTrace",sector:"Agritech",role:"Product Owner",level:"Avancé",title:"Tracer le cacao quand la règle change",
+context:"CacaoTrace (start-up fictive) aide les exportateurs ivoiriens à prouver l'origine du cacao pour le marché européen. Vous êtes la Product Owner.",
+cast:["Les exportateurs, clients payants","Coopératives de planteurs","Équipe Fromager (7 Developers)","Le conseil d'administration"],
+steps:[
+{day:"Sprint 8 · Jour 4",axis:8,q:"Le Sprint Goal est « Produire le dossier de diligence au format A ». Une nouvelle consigne européenne impose un format différent : le format A ne servira plus.",
+opts:[["Continuer : on adaptera au prochain Sprint.",0,"Poursuivre un objectif obsolète gaspille le Sprint."],
+["Annuler le Sprint, car son objectif est obsolète, inspecter ce qui est Done, puis replanifier.",3,"Seule la PO peut annuler un Sprint, si le Sprint Goal devient obsolète."],
+["Demander au Scrum Master d'annuler le Sprint.",0,"Seule la Product Owner a l'autorité d'annuler un Sprint."],
+["Laisser les Developers changer discrètement d'objectif.",0,"Le Sprint Goal ne se modifie pas en cours de Sprint, et jamais en silence."]],
+rule:"Un Sprint peut être annulé si le Sprint Goal devient obsolète. Seule la Product Owner a l'autorité de l'annuler."},
+{day:"Conseil d'administration",axis:13,q:"Le conseil mesure le succès par le nombre de fonctionnalités livrées chaque trimestre.",
+opts:[["Accepter et livrer le plus de fonctionnalités possible.",0,"Beaucoup de fonctionnalités ne veut pas dire beaucoup de valeur."],
+["Proposer des mesures de résultat : part des lots tracés, délai de production du dossier, adoption par les exportateurs.",3,"La PO maximise la valeur ; on mesure les résultats obtenus, pas la production."],
+["Mesurer la vélocité des Developers.",0,"La vélocité n'est pas une mesure de valeur."],
+["Mesurer les heures travaillées.",0,"L'effort ne dit rien de la valeur."]],
+rule:"La Product Owner est redevable de la maximisation de la valeur du produit résultant du travail de la Scrum Team."},
+{day:"Sprint 9",axis:6,q:"Vous ne parlez qu'aux exportateurs d'Abidjan. Les coopératives, qui saisissent les données au champ, ne sont jamais consultées.",
+opts:[["Continuer : les exportateurs paient.",0,"Ignorer les utilisateurs qui saisissent les données met la valeur en péril."],
+["Organiser des tests et une Review terrain avec des coopératives, et intégrer leurs retours au Product Backlog.",3,"Collaborer avec tous les utilisateurs clés rend le produit utile et utilisé."],
+["Envoyer le Scrum Master à votre place.",1,"Le SM peut faciliter le lien, mais la compréhension des utilisateurs reste au cœur de votre rôle."],
+["Faire un sondage après la mise en production.",1,"Utile, mais trop tard pour orienter le produit."]],
+rule:"La Sprint Review réunit la Scrum Team et les parties prenantes clés. La PO engage les parties prenantes et les clients."},
+{day:"Refinement",axis:12,q:"Le Product Backlog compte 400 éléments, dont beaucoup ont plus d'un an.",
+opts:[["Tout garder : on ne sait jamais.",0,"Un backlog encombré n'est plus transparent ni utile."],
+["Affiner : supprimer ou regrouper l'obsolète, détailler le haut du backlog, garder le reste grossier.",3,"Le refinement découpe, précise et ordonne. Le Product Backlog reste émergent et lisible."],
+["Faire estimer les 400 éléments par les Developers cette semaine.",0,"Estimer finement ce qui ne sera peut-être jamais fait est du gaspillage."],
+["Interdire tout nouvel élément pendant 3 mois.",0,"Le Product Backlog doit pouvoir évoluer avec ce qu'on apprend."]],
+rule:"Le refinement est l'action de découper et préciser les éléments du Product Backlog. C'est une activité continue, pas un événement."}]},
+
+{id:"microcred",org:"MicroCred Sahel",sector:"Microfinance",role:"Scrum Master",level:"Avancé",title:"Passer de 1 à 3 équipes",
+context:"MicroCred Sahel (institution fictive) étend son application de micro-crédit à trois pays. Trois équipes travaillent sur le même produit. Vous êtes Scrum Master de l'équipe Néré.",
+cast:["Sali, Product Owner","Équipes Néré, Karité et Baobab","Le directeur des opérations"],
+steps:[
+{day:"Démarrage",axis:12,q:"Chaque équipe veut son propre Product Backlog, un par pays.",
+opts:[["Accepter trois Product Backlogs indépendants.",0,"Un produit = un Product Backlog."],
+["Un seul Product Backlog, une seule PO, un seul Product Goal ; les équipes affinent ensemble.",3,"Plusieurs équipes sur un même produit partagent le Product Goal, le Product Backlog et la PO."],
+["Trois backlogs plus un backlog maître.",0,"Cela fragmente la transparence et l'ordre."],
+["Trois Product Owners, une par pays.",0,"La PO est une seule personne pour le produit."]],
+rule:"Si plusieurs Scrum Teams travaillent sur le même produit, elles partagent le même Product Goal, le même Product Backlog et la même Product Owner."},
+{day:"Sprint 2",axis:5,q:"Les trois équipes ont des DoD différentes ; l'intégration est prévue en fin de Release.",
+opts:[["Laisser chaque équipe garder sa DoD.",0,"Sur un même produit, la DoD doit être commune."],
+["Définir une DoD commune et produire un Increment intégré à chaque Sprint.",3,"Les équipes définissent ensemble une DoD commune et intègrent leur travail en continu."],
+["Planifier un Sprint d'intégration en fin de Release.",0,"L'intégration repoussée crée un risque caché ; chaque Sprint produit un Increment utilisable."],
+["Imposer la DoD de l'équipe la plus stricte, sans discussion.",1,"La DoD est commune, mais elle se construit ensemble."]],
+rule:"Si plusieurs Scrum Teams travaillent ensemble sur un produit, elles doivent définir et respecter mutuellement la même Definition of Done."},
+{day:"Sprint 3 · Jour 6",axis:3,q:"Les dépendances entre équipes sont découvertes tard et bloquent les Sprints.",
+opts:[["Créer une équipe d'intégration dédiée.",0,"Une équipe d'intégration séparée retarde la découverte des problèmes."],
+["Affiner ensemble, rendre les dépendances visibles, et laisser les équipes s'organiser pour les réduire, y compris en échangeant des membres.",3,"Les équipes auto-gérées traitent elles-mêmes leurs dépendances grâce à la transparence."],
+["Demander au directeur d'assigner les dépendances.",0,"L'auto-gestion exclut l'attribution du travail par un manager."],
+["Ignorer : chaque équipe gère son périmètre.",0,"Les dépendances cachées détruisent la valeur de l'Increment intégré."]],
+rule:"Les Scrum Teams sont auto-gérées : elles décident en interne qui fait quoi, quand et comment."},
+{day:"Sprint 4",axis:1,q:"Le directeur des opérations veut déplacer des personnes d'une équipe à l'autre à chaque Sprint, selon les besoins.",
+opts:[["Accepter : c'est plus flexible.",0,"Les changements fréquents de composition réduisent la productivité."],
+["Expliquer l'intérêt d'équipes stables, et laisser les équipes décider elles-mêmes d'éventuels ajustements.",3,"La composition peut évoluer, mais les équipes s'auto-organisent et la stabilité favorise l'efficacité."],
+["Créer un pool de ressources partagées.",0,"Un pool de « ressources » contredit la notion d'équipe soudée."],
+["Le Scrum Master décide de la composition.",0,"Ce n'est pas au SM de décider de la composition des équipes."]],
+rule:"La Scrum Team est une unité soudée de professionnels, focalisée sur un objectif à la fois."}]},
+
+{id:"portflux",org:"PortFlux Abidjan",sector:"Logistique",role:"Scrum Master",level:"Intermédiaire",title:"Conflits et rétrospectives qui tournent en rond",
+context:"PortFlux (opérateur logistique fictif) digitalise le suivi des conteneurs au port. L'équipe Rônier est expérimentée mais tendue. Vous êtes son Scrum Master.",
+cast:["Équipe Rônier (8 Developers)","Ibrahim, Product Owner","Deux leaders techniques au caractère fort"],
+steps:[
+{day:"Sprint 12 · Jour 3",axis:10,q:"Au Daily, deux Developers s'opposent sur l'architecture du suivi temps réel. Le Daily dure 40 minutes.",
+opts:[["Vous tranchez pour faire avancer.",0,"Ce n'est pas au SM de décider de la solution technique."],
+["Vous ramenez le Daily à 15 minutes, puis facilitez un atelier juste après, avec des critères de décision ; les Developers décident.",3,"Le SM protège la timebox et facilite la prise de décision, sans décider à la place de l'équipe."],
+["Vous remontez le conflit au manager.",0,"Escalader avant d'avoir facilité retire à l'équipe sa capacité à s'auto-gérer."],
+["Vous ignorez : ça finira par se calmer.",0,"Un conflit ignoré pèse sur la collaboration et le Sprint Goal."]],
+rule:"Le Scrum Master s'assure que tous les événements ont lieu, sont positifs, productifs et respectent leur timebox."},
+{day:"Rétrospective 12",axis:10,q:"Chaque rétrospective produit les mêmes plaintes et aucune action n'est suivie.",
+opts:[["Supprimer la rétrospective : elle ne sert à rien.",0,"La rétrospective est obligatoire : c'est le moteur de l'amélioration."],
+["Changer de format, retenir 1 ou 2 améliorations concrètes ajoutées au prochain Sprint Backlog, et les suivre.",3,"Des actions peu nombreuses, concrètes et suivies rendent la rétrospective utile."],
+["Rédiger vous-même un plan d'action.",0,"Les améliorations appartiennent à la Scrum Team."],
+["Inviter le manager pour imposer les actions.",0,"La présence d'un manager freine souvent la parole et l'appropriation."]],
+rule:"Les améliorations les plus utiles sont traitées au plus vite. Elles peuvent être ajoutées au Sprint Backlog du Sprint suivant."},
+{day:"Rétrospective 13",axis:10,q:"Trois Developers ne parlent jamais ; les deux leaders monopolisent la parole.",
+opts:[["Interroger directement les silencieux devant tout le monde.",1,"L'intention est bonne, mais cela peut les mettre mal à l'aise."],
+["Utiliser des techniques qui donnent la parole à tous : écriture silencieuse, 1-2-4-Tous, vote à points.",3,"Une bonne facilitation rend la participation équitable sans forcer personne."],
+["Laisser les leaders mener : ils ont plus d'expérience.",0,"La rétrospective perd les idées de la moitié de l'équipe."],
+["Demander des retours individuels par écrit à l'extérieur de la rétro.",0,"Cela contourne l'événement au lieu de le rendre sûr."]],
+rule:"Le Scrum Master facilite : il rend les échanges productifs et sûrs, et reste neutre sur le contenu."},
+{day:"Rétrospective 14",axis:1,q:"Ibrahim, le Product Owner, veut ne plus venir aux rétrospectives : « c'est l'affaire des Developers ».",
+opts:[["Accepter : la PO ne fait pas partie de l'équipe de développement.",0,"La PO est membre de la Scrum Team et participe à la rétrospective."],
+["L'encourager à participer : la rétrospective concerne toute la Scrum Team, y compris la relation avec la PO.",3,"La rétrospective inspecte les personnes, les interactions, les processus et les outils de toute la Scrum Team."],
+["Faire une rétrospective séparée avec lui.",1,"Mieux que rien, mais cela coupe la Scrum Team en deux."],
+["Ne plus venir non plus.",0,"Le SM est aussi membre de la Scrum Team."]],
+rule:"La Sprint Retrospective est tenue par la Scrum Team : Product Owner, Scrum Master et Developers."}]},
+
+{id:"marcheplus",org:"MarchéPlus",sector:"E-commerce",role:"Developer",level:"Débutant",title:"Une équipe qui apprend à s'auto-gérer",
+context:"MarchéPlus (enseigne fictive) lance la livraison de courses à domicile à Abidjan. Vous êtes Developer back-end dans l'équipe Avocatier, qui débute en Scrum.",
+cast:["M. Diallo, responsable informatique","Clarisse, Product Owner","Équipe Avocatier (6 Developers)","Koffi, Scrum Master"],
+steps:[
+{day:"Sprint 1 · Jour 1",axis:3,q:"M. Diallo distribue chaque matin les tâches à chacun, comme avant Scrum.",
+opts:[["Suivre ses consignes : c'est votre responsable.",0,"Les Developers décident eux-mêmes qui fait quoi."],
+["Les Developers s'organisent entre eux pendant le Sprint ; le SM accompagne M. Diallo dans ce changement.",3,"Auto-gestion : l'équipe choisit qui fait quoi, quand et comment."],
+["Demander au Scrum Master de distribuer les tâches à la place.",0,"Le SM n'attribue pas les tâches non plus."],
+["Chacun prend uniquement les tâches de sa spécialité.",1,"C'est de l'auto-organisation partielle, mais cela crée des goulots."]],
+rule:"Les Scrum Teams sont auto-gérées et pluridisciplinaires."},
+{day:"Refinement",axis:12,q:"Clarisse arrive avec les estimations déjà faites pour chaque élément.",
+opts:[["Les accepter : elle connaît le besoin.",0,"Les estimations reviennent à ceux qui feront le travail."],
+["Les Developers estiment eux-mêmes ; Clarisse clarifie le besoin et les critères.",3,"Les Developers qui feront le travail sont responsables du dimensionnement."],
+["Le Scrum Master estime pour gagner du temps.",0,"Ce n'est pas le rôle du SM."],
+["M. Diallo valide les estimations.",0,"Le manager n'estime pas à la place de l'équipe."]],
+rule:"Les Developers qui feront le travail sont responsables du dimensionnement. La PO peut les aider à comprendre et arbitrer."},
+{day:"Sprint 3 · Planning",axis:2,q:"Clarisse veut 50 points dans le Sprint. La vélocité observée est de 30.",
+opts:[["Accepter 50 points pour lui faire plaisir.",0,"S'engager au-delà de sa capacité met la qualité et le Sprint Goal en danger."],
+["Les Developers choisissent ce qu'ils peuvent faire selon leur capacité et leurs résultats passés, et construisent le Sprint Goal avec Clarisse.",3,"Les Developers sélectionnent le travail ; le Sprint Goal est créé par toute la Scrum Team."],
+["Couper la poire en deux à 40 points.",1,"Négocier un chiffre ne remplace pas la prévision des Developers."],
+["Prévoir de travailler le week-end.",0,"Un rythme insoutenable détruit la qualité et l'équipe."]],
+rule:"Au Sprint Planning, les Developers sélectionnent les éléments du Product Backlog à inclure dans le Sprint. Plus ils connaissent leurs résultats passés et leur capacité, plus leur prévision est fiable."},
+{day:"Sprint 4 · Jour 6",axis:1,q:"Le back-end est un goulot : seul vous et un collègue le maîtrisez. Les développeurs mobiles attendent.",
+opts:[["Rester chacun dans sa spécialité.",0,"Le goulot persiste et le Sprint Goal souffre."],
+["Travailler en binôme pour partager la compétence et rendre l'équipe plus pluridisciplinaire.",3,"Une équipe pluridisciplinaire possède toutes les compétences nécessaires ; le binôme les diffuse."],
+["Faire appel à un prestataire extérieur non intégré à l'équipe.",1,"Cela soulage, mais ne règle pas la dépendance."],
+["Attendre que le goulot se résorbe.",0,"Attendre n'est pas une stratégie."]],
+rule:"Les Scrum Teams sont pluridisciplinaires : leurs membres ont toutes les compétences nécessaires pour créer de la valeur à chaque Sprint."}]},
+
+{id:"ecoleconnect",org:"ÉcoleConnect",sector:"Éducation",role:"Scrum Master",level:"Débutant",title:"Faire vivre les valeurs Scrum",
+context:"ÉcoleConnect (plateforme fictive) relie écoles, enseignants et parents. L'équipe Flamboyant débute en Scrum. Vous êtes son Scrum Master.",
+cast:["Équipe Flamboyant (5 Developers)","Nadia, Product Owner, très prise par ses autres missions","La directrice générale"],
+steps:[
+{day:"Sprint 2 · Jour 4",axis:11,q:"Un Developer cache depuis deux jours qu'il est bloqué, de peur d'être jugé.",
+opts:[["Le reprendre devant l'équipe pour l'exemple.",0,"La sanction publique tue l'ouverture."],
+["Créer un climat de confiance, l'aider à le dire au Daily, et en parler en rétrospective.",3,"L'ouverture et le respect se construisent par la sécurité, pas par la peur."],
+["Le signaler aux ressources humaines.",0,"Cela renforce la peur au lieu de la lever."],
+["Ignorer : il finira par s'en sortir.",0,"Le Sprint Goal est en jeu et le problème reste caché."]],
+rule:"Les membres de la Scrum Team et les parties prenantes s'engagent à être ouverts sur le travail et ses difficultés."},
+{day:"Rétrospective 2",axis:11,q:"L'équipe déclare : « Les valeurs, c'est du blabla, seuls les résultats comptent ».",
+opts:[["Être d'accord et passer à autre chose.",0,"Sans les valeurs, l'empirisme ne fonctionne pas."],
+["Animer un atelier qui relie chaque valeur à des comportements observés pendant le Sprint.",3,"Rendre les valeurs concrètes montre leur lien direct avec les résultats."],
+["Afficher une charte des valeurs et exiger qu'elle soit signée.",1,"L'intention est bonne mais une charte imposée ne change pas les comportements."],
+["Supprimer le sujet des rétrospectives.",0,"C'est renoncer à un levier d'amélioration."]],
+rule:"Quand les valeurs d'engagement, de focus, d'ouverture, de respect et de courage sont vécues, les piliers de l'empirisme prennent vie et la confiance se construit."},
+{day:"Sprint 3",axis:7,q:"Nadia, la PO, est rarement disponible ; les Developers restent bloqués sur des questions.",
+opts:[["Vous devenez PO à sa place.",0,"Cumuler les deux responsabilités crée un conflit d'intérêts et brouille les rôles."],
+["Vous coachez Nadia sur sa disponibilité et l'aidez à s'organiser ; elle peut déléguer certaines tâches tout en restant redevable.",3,"Le SM aide la PO ; la PO peut déléguer mais reste redevable."],
+["Les Developers décident eux-mêmes des priorités.",0,"L'ordre du backlog reste la responsabilité de la PO."],
+["Vous arrêtez le Sprint.",0,"Le SM ne peut pas annuler un Sprint."]],
+rule:"Le Scrum Master sert la Product Owner, notamment en l'aidant à trouver des techniques de gestion efficace du Product Backlog."},
+{day:"Sprint 4",axis:1,q:"La directrice générale veut que vous deveniez aussi chef de projet et que vous évaluiez chaque Developer.",
+opts:[["Accepter : c'est une promotion.",0,"Évaluer les individus détruit la confiance et l'auto-gestion."],
+["Expliquer votre responsabilité au service de l'équipe et de l'organisation, et proposer la transparence par les artefacts.",3,"Le SM est un leader au service de la Scrum Team et de l'organisation, pas un chef de projet."],
+["Démissionner.",0,"Mieux vaut accompagner l'organisation."],
+["Accepter mais transmettre les évaluations en secret.",0,"C'est contraire à l'ouverture."]],
+rule:"Le Scrum Master est redevable de l'efficacité de la Scrum Team. C'est un véritable leader au service de la Scrum Team et de l'organisation."}]},
+
+{id:"solarpay",org:"SolarPay",sector:"Énergie",role:"Product Owner",level:"Avancé",title:"Kits solaires payés au fil de l'usage",
+context:"SolarPay (entreprise fictive) vend des kits solaires payés par Mobile Money au fil de l'usage, dans les zones rurales. Vous êtes le Product Owner.",
+cast:["Les investisseurs","Les partenaires distributeurs en zone rurale","Équipe Teck (7 Developers)","Les clients ruraux"],
+steps:[
+{day:"Conseil des investisseurs",axis:4,q:"Les investisseurs veulent une feuille de route figée et détaillée sur 12 mois.",
+opts:[["Produire une feuille de route détaillée et figée sur 12 mois.",0,"Figer 12 mois de détail contredit l'empirisme : on apprendra entre-temps."],
+["Présenter le Product Goal et une feuille de route de résultats, détaillée à court terme et grossière au-delà, mise à jour à chaque Review.",3,"On planifie en fonction de ce que l'on sait, en affinant à mesure que l'incertitude baisse."],
+["Refuser toute feuille de route.",0,"Les investisseurs ont besoin d'une vision ; on peut la donner sans la figer."],
+["Produire un diagramme de Gantt sur 12 mois.",0,"Même problème : une fausse précision."]],
+rule:"Le Product Goal est l'objectif à long terme de la Scrum Team. La prévision s'appuie sur l'empirisme et se révise à chaque Sprint Review."},
+{day:"Sprint 6",axis:5,q:"Les distributeurs veulent recevoir les nouveautés seulement une fois par trimestre. Plusieurs Increments Done attendent.",
+opts:[["Livrer uniquement chaque trimestre et garder les Increments en attente.",1,"C'est possible, mais la valeur dort et le retour client arrive tard."],
+["Livrer dès que c'est utile, et convenir avec les distributeurs d'un rythme et d'un accompagnement adaptés.",3,"La PO décide de livrer quand la valeur est là ; plusieurs livraisons par Sprint sont possibles."],
+["Livrer aussi des éléments non terminés pour remplir le trimestre.",0,"Un élément non Done ne se livre jamais."],
+["Livrer tous les jours sans prévenir les distributeurs.",0,"Livrer souvent, oui, mais en collaboration avec les parties prenantes."]],
+rule:"Un Increment peut être livré aux parties prenantes avant la fin du Sprint. La décision appartient à la Product Owner."},
+{day:"Rétrospective 6",axis:9,q:"Les Developers demandent un « Sprint technique » de refactoring pour réduire la dette.",
+opts:[["Accepter un Sprint de stabilisation sans valeur métier.",0,"Chaque Sprint doit produire un Increment de valeur ; il n'y a pas de Sprint technique."],
+["Intégrer le refactoring à chaque Sprint, le rendre visible dans le Product Backlog et renforcer la DoD.",3,"La dette devient transparente et se traite en continu, sans arrêter la valeur."],
+["Ignorer la dette pour livrer plus vite.",0,"La dette cachée ralentit tout et détruit la qualité."],
+["Laisser les Developers refactorer en cachette.",0,"Le travail caché détruit la transparence."]],
+rule:"Les artefacts Scrum (Product Backlog, Sprint Backlog, Increment) rendent le travail et sa valeur transparents."},
+{day:"Préparation de la Release 2",axis:4,q:"Il reste 170 points. La vélocité des 3 derniers Sprints est de 30, 34 et 38. Que dites-vous aux investisseurs ?",
+opts:[["« Entre 4,5 et 5,7 Sprints, soit 5 à 6 Sprints. Nous réviserons à chaque Review. »",3,"170 ÷ 38 = 4,5 et 170 ÷ 30 = 5,7 : une fourchette honnête, révisée régulièrement."],
+["« Exactement 5 Sprints. »",0,"Un chiffre unique masque l'incertitude."],
+["« 4 Sprints si l'équipe pousse un peu. »",0,"Prévoir sur un effort supplémentaire n'est pas empirique."],
+["« Impossible à dire. »",0,"Les données existent : on peut donner une fourchette."]],
+rule:"La prévision se fonde sur les résultats passés. Les pratiques comme le burn-up aident, sans remplacer l'empirisme."}]}
+];
+
+const app=document.getElementById("app");
+const LS="psm-sim-nova-v1";
+let store={cases:{}};
+try{store=JSON.parse(localStorage.getItem(LS))||store}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+let mode="train",filter="Tous",run=null,tick=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function setNav(v){document.querySelectorAll(".nb").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v))}
+function stopTimer(){if(tick){clearInterval(tick);tick=null}}
+
+function home(){
+  stopTimer();setNav("cas");
+  const done=Object.keys(store.cases).length;
+  const avg=done?Math.round(Object.values(store.cases).reduce((a,c)=>a+c.best,0)/done):0;
+  const ready=Object.values(store.cases).filter(c=>c.best>=85).length;
+  const lv=["Tous","Débutant","Intermédiaire","Avancé","Scrum Master","Product Owner","Developer"];
+  const list=CASES.filter(c=>filter==="Tous"||c.level===filter||c.role===filter);
+  app.innerHTML=`<section class="hero"><div><h1>Dix situations réelles. Une décision à chaque étape.</h1>
+  <p>Mettez-vous dans la peau d'un Scrum Master, d'une Product Owner ou d'un Developer. Chaque choix fait bouger quatre jauges et se corrige avec le Scrum Guide 2020. Visez 85 %, le seuil du PSM I.</p></div>
+  <div class="stats"><div class="stat"><b>${done}/10</b><span>cas joués</span></div><div class="stat"><b>${avg}%</b><span>score moyen</span></div><div class="stat"><b>${ready}</b><span>cas à 85 % ou plus</span></div></div></section>
+  <div class="filters" role="group" aria-label="Filtrer les cas">${lv.map(l=>`<button class="chip" data-f="${l}" aria-pressed="${l===filter}">${l}</button>`).join("")}</div>
+  <div class="grid">${list.map(c=>{const n=CASES.indexOf(c)+1,b=store.cases[c.id];return `<button class="case" data-c="${c.id}">
+   <span class="no">Cas ${n} · ${esc(c.sector)}</span><h3>${esc(c.org)}</h3><p>${esc(c.title)}</p>
+   <span class="tags"><span class="tag">${esc(c.role)}</span><span class="tag">${esc(c.level)}</span>${b?`<span class="tag done">Meilleur : ${b.best} %</span>`:`<span class="tag">4 décisions</span>`}</span></button>`}).join("")}</div>
+  <p class="note" style="margin-top:18px">Organisations, personnes et chiffres fictifs, inspirés de situations courantes en Côte d'Ivoire et en zone UEMOA. Mode actuel : <b>${mode==="exam"?"Examen (correction à la fin, 60 s par décision)":"Entraînement (correction immédiate)"}</b>.</p>`;
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;home()});
+  app.querySelectorAll(".case").forEach(b=>b.onclick=()=>intro(b.dataset.c));
+}
+
+function intro(id){
+  stopTimer();setNav("cas");
+  const c=CASES.find(x=>x.id===id),n=CASES.indexOf(c)+1;
+  const ax=[...new Set(c.steps.map(s=>s.axis))];
+  app.innerHTML=`<div class="intro"><div class="card"><span class="kick">Cas ${n} · ${esc(c.sector)} · ${esc(c.level)}</span>
+  <h1>${esc(c.org)} — ${esc(c.title)}</h1><p class="sit">${esc(c.context)}</p>
+  <p><b>Votre rôle :</b> ${esc(c.role)}</p>
+  <div class="actions"><button class="btn gold" id="go">Commencer le cas</button><button class="btn alt" id="back">Retour aux cas</button></div></div>
+  <div class="card"><h3>Les personnages</h3><ul class="cast">${c.cast.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+  <h3 style="margin-top:16px">Axes PSM I travaillés</h3><div class="tags">${ax.map(a=>`<span class="tag">${a} · ${esc(AXES[a-1])}</span>`).join("")}</div>
+  <p class="note" style="margin-top:14px">${mode==="exam"?"Mode examen : 60 secondes par décision, correction à la fin.":"Mode entraînement : correction et règle du Scrum Guide après chaque décision."} Raccourcis : touches 1 à 4.</p></div></div>`;
+  document.getElementById("go").onclick=()=>{run={mode,c,i:0,m:{v:50,e:50,t:50,s:50},ans:[],order:c.steps.map(s=>shuffle(s.opts.map((o,k)=>k)))};step()};
+  document.getElementById("back").onclick=home;
+}
+
+function meters(){
+  return METERS.map(([k,l])=>{const v=Math.max(0,Math.min(100,run.m[k]));return `<div class="meter"><div class="lab"><span>${l}</span><b>${v}</b></div><div class="track"><div class="fill ${v<40?"lo":v>=70?"hi":""}" style="width:${v}%"></div></div></div>`}).join("");
+}
+function stepsBar(){return run.c.steps.map((s,i)=>{const a=run.ans[i];let cl="";if(a!=null)cl=run.mode==="exam"?"p":a.pts===3?"g":a.pts===1?"on":"r";else if(i===run.i)cl="on";return `<i class="${cl}"></i>`}).join("")}
+
+function step(){
+  stopTimer();
+  const c=run.c,s=c.steps[run.i],ord=run.order[run.i];
+  app.innerHTML=`<div class="play"><div class="card"><span class="kick">${esc(c.org)} · ${esc(s.day)} · Décision ${run.i+1} sur ${c.steps.length}</span>
+  <p class="sit">${esc(s.q)}</p><div class="opts">${ord.map((k,j)=>`<button class="opt" data-k="${k}"><span class="k">${j+1}</span><span>${esc(s.opts[k][0])}</span></button>`).join("")}</div><div id="fb"></div></div>
+  <aside class="side"><div class="card"><h3>Votre Sprint</h3>${meters()}<div class="steps" aria-label="Progression">${stepsBar()}</div></div>
+  <div class="card"><span class="kick">Axe PSM I</span><p style="margin:4px 0 0;font-weight:600">${s.axis} · ${esc(AXES[s.axis-1])}</p><p class="note" style="margin:4px 0 0">Rôle joué : ${esc(c.role)}</p>
+  ${run.mode==="exam"?`<div class="timer" id="tm" aria-live="off">60</div>`:""}</div></aside></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  if(run.mode==="exam"){let t=60;const el=document.getElementById("tm");tick=setInterval(()=>{t--;el.textContent=t;el.classList.toggle("warn",t<=10);if(t<=0){stopTimer();choose(-1)}},1000)}
+}
+
+function choose(k){
+  stopTimer();
+  const s=run.c.steps[run.i],o=k>=0?s.opts[k]:null,pts=o?o[1]:0,d=D[pts];
+  for(const x in d)run.m[x]=Math.max(0,Math.min(100,run.m[x]+d[x]));
+  run.ans[run.i]={k,pts};
+  if(run.mode==="exam"){next();return}
+  const best=s.opts.findIndex(x=>x[1]===3);
+  app.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===best)b.classList.add("best");else if(kk===k)b.classList.add(pts===1?"part":"bad")});
+  const cls=pts===3?"ok":pts===1?"mid":"ko",ttl=pts===3?"Excellente décision (+3)":pts===1?"Acceptable, mais pas la meilleure (+1)":"Décision risquée (0)";
+  document.getElementById("fb").innerHTML=`<div class="fb ${cls}" role="status"><h3>${ttl}</h3><p>${esc(o[2])}</p>${pts<3?`<p><b>Meilleure option :</b> ${esc(s.opts[best][0])}</p>`:""}<p class="rule"><b>La règle :</b> ${esc(s.rule)}</p></div>
+  <div class="actions"><button class="btn" id="nx">${run.i<run.c.steps.length-1?"Décision suivante":"Voir le bilan"}</button></div>`;
+  document.querySelector(".side .card").innerHTML=`<h3>Votre Sprint</h3>${meters()}<div class="steps">${stepsBar()}</div>`;
+  const nx=document.getElementById("nx");nx.onclick=next;nx.focus();
+}
+function next(){run.i++;run.i<run.c.steps.length?step():result()}
+
+function result(){
+  stopTimer();
+  const c=run.c,tot=run.ans.reduce((a,x)=>a+x.pts,0),max=c.steps.length*3,sc=pct(tot,max);
+  const axes={};c.steps.forEach((s,i)=>{axes[s.axis]=axes[s.axis]||[0,0];axes[s.axis][0]+=run.ans[i].pts;axes[s.axis][1]+=3});
+  const prev=store.cases[c.id];
+  if(!prev||sc>=prev.best)store.cases[c.id]={best:sc,axes,date:new Date().toLocaleDateString("fr-FR")};
+  save();
+  const verdict=sc>=85?["Prêt pour ce type de situation au PSM I","var(--ok)"]:sc>=60?["Bonne base : relisez les règles des décisions manquées","var(--goldink)"]:["À retravailler avec le Scrum Guide","var(--ko)"];
+  const n=CASES.indexOf(c),nextC=CASES[(n+1)%CASES.length];
+  app.innerHTML=`<div class="play"><div class="card"><span class="kick">Bilan · ${esc(c.org)} · mode ${run.mode==="exam"?"examen":"entraînement"}</span>
+  <div class="score">${sc}%</div><div class="verdict" style="color:${verdict[1]}">${verdict[0]}</div>
+  <p class="note">${tot} point${tot>1?"s":""} sur ${max}. Seuil de réussite du PSM I : 85 %.</p>
+  <div class="rev">${c.steps.map((s,i)=>{const a=run.ans[i],best=s.opts.find(o=>o[1]===3);const yours=a.k>=0?s.opts[a.k][0]:"Temps écoulé, aucune réponse";
+   return `<div class="item"><span class="pts" style="color:${a.pts===3?"var(--ok)":a.pts?"var(--goldink)":"var(--ko)"}">+${a.pts}</span><b>${i+1}. ${esc(s.day)} · axe ${s.axis}</b>
+   <p style="margin:4px 0">${esc(s.q)}</p><p style="margin:4px 0"><b>Votre choix :</b> ${esc(yours)}</p>${a.pts<3?`<p style="margin:4px 0"><b>Meilleure option :</b> ${esc(best[0])}</p>`:""}<p class="note" style="margin:4px 0">${esc(s.rule)}</p></div>`}).join("")}</div>
+  <div class="actions"><button class="btn gold" id="again">Rejouer ce cas</button><button class="btn" id="nextc">Cas suivant : ${esc(nextC.org)}</button><button class="btn alt" id="copy">Copier le bilan</button><button class="btn alt" id="hm">Tous les cas</button></div></div>
+  <aside class="side"><div class="card"><h3>État final du Sprint</h3>${meters()}<div class="steps">${run.ans.map(a=>`<i class="${a.pts===3?"g":a.pts?"on":"r"}"></i>`).join("")}</div></div></aside></div>`;
+  document.getElementById("again").onclick=()=>intro(c.id);
+  document.getElementById("nextc").onclick=()=>intro(nextC.id);
+  document.getElementById("hm").onclick=home;
+  document.getElementById("copy").onclick=()=>{const txt=`Simulateur PSM I — ${c.org} (${c.role})\nScore : ${sc} % (${tot}/${max})\n`+c.steps.map((s,i)=>`${i+1}. ${s.day} — axe ${s.axis} ${AXES[s.axis-1]} : +${run.ans[i].pts}`).join("\n");
+   try{navigator.clipboard.writeText(txt).then(()=>toast("Bilan copié"),()=>toast("Copie refusée par le navigateur"))}catch(e){toast("Copie indisponible")}};
+}
+
+function progress(){
+  stopTimer();setNav("progres");
+  const agg=AXES.map(()=>[0,0]);
+  Object.values(store.cases).forEach(c=>{for(const a in c.axes){agg[a-1][0]+=c.axes[a][0];agg[a-1][1]+=c.axes[a][1]}});
+  const rows=AXES.map((n,i)=>({n,i:i+1,p:agg[i][1]?pct(agg[i][0],agg[i][1]):null}));
+  const weak=rows.filter(r=>r.p!=null).sort((a,b)=>a.p-b.p).slice(0,3);
+  const casesFor=a=>CASES.filter(c=>c.steps.some(s=>s.axis===a)).map(c=>c.org);
+  app.innerHTML=`<div class="two"><div class="card"><h1 style="font-size:clamp(26px,3vw,36px)">Mes 13 axes PSM I</h1>
+  <p class="note">Calculé sur votre meilleur score de chaque cas, enregistré dans ce navigateur uniquement.</p>
+  <div class="axes" style="margin-top:12px">${rows.map(r=>`<div class="axis"><span class="nm">${r.i} · ${esc(r.n)}</span><div class="track"><div class="fill ${r.p==null?"":r.p<60?"lo":r.p>=85?"hi":""}" style="width:${r.p||0}%"></div></div><span class="pc">${r.p==null?"—":r.p+" %"}</span></div>`).join("")}</div></div>
+  <div class="card"><h3>Où progresser</h3>${weak.length?weak.map(w=>`<p><b>${w.i} · ${esc(w.n)} (${w.p} %)</b><br><span class="note">Cas à rejouer : ${esc(casesFor(w.i).join(", "))}</span></p>`).join(""):`<p>Jouez au moins un cas pour voir vos axes à renforcer.</p>`}
+  <h3 style="margin-top:16px">Cas joués</h3>${Object.keys(store.cases).length?`<table class="stack"><thead><tr><th>Cas</th><th>Meilleur</th><th>Date</th></tr></thead><tbody>${CASES.filter(c=>store.cases[c.id]).map(c=>`<tr><td>${esc(c.org)}</td><td>${store.cases[c.id].best} %</td><td>${esc(store.cases[c.id].date)}</td></tr>`).join("")}</tbody></table>`:`<p class="note">Aucun cas joué pour l'instant.</p>`}
+  <div class="actions"><button class="btn alt" id="reset">Effacer ma progression</button></div><div id="confirm"></div></div></div>`;
+  document.getElementById("reset").onclick=()=>{document.getElementById("confirm").innerHTML=`<p>Effacer tous les scores de ce navigateur ?</p><div class="actions"><button class="btn" id="yes">Oui, effacer</button><button class="btn alt" id="no">Annuler</button></div>`;
+   document.getElementById("yes").onclick=()=>{store={cases:{}};save();toast("Progression effacée");progress()};document.getElementById("no").onclick=progress};
+}
+
+function help(){
+  stopTimer();setNav("aide");
+  app.innerHTML=`<div class="two"><div class="card"><h1 style="font-size:clamp(26px,3vw,36px)">Comment jouer</h1>
+  <p>Chaque cas présente une organisation fictive, votre rôle et 4 décisions. Pour chacune, choisissez l'option la plus fidèle au Scrum Guide 2020.</p>
+  <table class="stack"><thead><tr><th>Réponse</th><th>Points</th><th>Effet sur les jauges</th></tr></thead><tbody>
+  <tr><td>Meilleure option</td><td>+3</td><td>Toutes les jauges montent</td></tr><tr><td>Option acceptable</td><td>+1</td><td>Effet faible</td></tr><tr><td>Option risquée</td><td>0</td><td>Les jauges baissent</td></tr></tbody></table>
+  <h3 style="margin-top:16px">Deux modes</h3><p><b>Entraînement :</b> correction immédiate, avec la règle du Scrum Guide.<br><b>Examen :</b> 60 secondes par décision et correction à la fin, comme au PSM I (80 questions en 60 minutes).</p>
+  <h3>Les 4 jauges</h3><p>Valeur produit, confiance de l'équipe, transparence et respect du cadre Scrum. Elles partent de 50 et montrent l'effet de vos choix sur le Sprint.</p>
+  <p class="note">Les options sont mélangées à chaque partie. Touches 1 à 4 pour répondre, Entrée pour continuer.</p></div>
+  <div class="card"><h3>Repères du Scrum Guide 2020</h3><table class="stack"><thead><tr><th>Événement</th><th>Timebox max</th><th>Pour qui</th></tr></thead><tbody>
+  <tr><td>Sprint</td><td>1 mois</td><td>Scrum Team</td></tr><tr><td>Sprint Planning</td><td>8 h</td><td>Scrum Team</td></tr><tr><td>Daily Scrum</td><td>15 min</td><td>Developers</td></tr><tr><td>Sprint Review</td><td>4 h</td><td>Scrum Team et parties prenantes</td></tr><tr><td>Sprint Retrospective</td><td>3 h</td><td>Scrum Team</td></tr></tbody></table>
+  <table class="stack" style="margin-top:14px"><thead><tr><th>Artefact</th><th>Engagement</th></tr></thead><tbody><tr><td>Product Backlog</td><td>Product Goal</td></tr><tr><td>Sprint Backlog</td><td>Sprint Goal</td></tr><tr><td>Increment</td><td>Definition of Done</td></tr></tbody></table>
+  <p class="note" style="margin-top:12px">WSJF, story points, burn-up et vélocité sont des pratiques complémentaires, absentes du Scrum Guide.</p></div></div>`;
+}
+
+document.getElementById("home-btn").onclick=home;
+document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>({cas:home,progres:progress,aide:help})[b.dataset.v]());
+const setMode=m=>{mode=m;document.getElementById("m-train").setAttribute("aria-pressed",m==="train");document.getElementById("m-exam").setAttribute("aria-pressed",m==="exam");toast(m==="exam"?"Mode examen activé":"Mode entraînement activé");if(document.querySelector(".case"))home()};
+document.getElementById("m-train").onclick=()=>setMode("train");
+document.getElementById("m-exam").onclick=()=>setMode("exam");
+document.addEventListener("keydown",e=>{if(/^[1-4]$/.test(e.key)){const b=app.querySelectorAll(".opt:not(:disabled)")[+e.key-1];if(b)b.click()}});
+home();
+}
+</script>
+</body>
+</html>
